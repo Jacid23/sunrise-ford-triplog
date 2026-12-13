@@ -1,6 +1,6 @@
 # Smart Trip
 
-Smart Trip is one of the core features of Ford Triplog.
+Smart Trip is one of the core features of Sunrise Ford Triplog.
 
 It intelligently combines short vehicle stops into a single journey, creating a driving history that better reflects how people actually travel.
 
@@ -87,7 +87,7 @@ A trip starts when:
 
 The trip remains active while the vehicle is driving.
 
-If the vehicle stops, Ford Triplog starts a configurable timeout.
+If the vehicle stops, Sunrise Ford Triplog starts a configurable timeout.
 
 If the vehicle starts moving again before the timeout expires, the journey continues as the same trip.
 
@@ -207,7 +207,7 @@ A charging session may occur:
 - after a completed trip
 - before the next trip
 
-Whenever possible, Ford Triplog automatically links charging sessions with the corresponding trip while keeping both records separate.
+Whenever possible, Sunrise Ford Triplog automatically links charging sessions with the corresponding trip while keeping both records separate.
 
 ---
 
@@ -224,7 +224,7 @@ Devices & Services
 
 ↓
 
-Ford Triplog
+Sunrise Ford Triplog
 
 ↓
 

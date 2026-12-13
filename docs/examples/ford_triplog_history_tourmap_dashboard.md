@@ -1,14 +1,14 @@
 type: conditional
 conditions:
   - condition: numeric_state
-    entity: sensor.garage_ford_triplog_route_history
+    entity: sensor.garage_sunrise_ford_triplog_route_history
     attribute: route_count
     above: 0
 card:
   type: custom:config-template-card
   entities:
-    - select.garage_ford_triplog_route_history_date
-    - sensor.garage_ford_triplog_route_history
+    - select.garage_sunrise_ford_triplog_route_history_date
+    - sensor.garage_sunrise_ford_triplog_route_history
   card:
     type: custom:google-map-card
     api_key: xxx
@@ -42,7 +42,7 @@ card:
     show_traffic: true
     weather_layer: none
     geojson_layers:
-      - entity: sensor.garage_ford_triplog_route_history
+      - entity: sensor.garage_sunrise_ford_triplog_route_history
         attribute: geojson
         stroke_color: '#780202'
         stroke_width: 3
@@ -58,7 +58,7 @@ card:
       zone.migros_steinhausen:
         show: false
     entities:
-      - entity: sensor.garage_ford_triplog_route_history
+      - entity: sensor.garage_sunrise_ford_triplog_route_history
         icon_size: 15
         icon_color: '#780202'
         background_color: '#ffffff'

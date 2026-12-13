@@ -4,7 +4,7 @@ from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 import unittest
 
-ROOT = Path(__file__).resolve().parents[1] / "custom_components" / "ford_triplog"
+ROOT = Path(__file__).resolve().parents[1] / "custom_components" / "sunrise_ford_triplog"
 
 
 def load(name, filename):

@@ -1,4 +1,4 @@
-{% set s = 'sensor.garage_ford_triplog_letzte_tour_ubersicht' %}
+{% set s = 'sensor.garage_sunrise_ford_triplog_letzte_tour_ubersicht' %}
 {% set timeline = state_attr(s, 'timeline') or [] %}
 
 {% set journey_date_raw = state_attr(s, 'date') %}
@@ -14,7 +14,7 @@
   {% set journey_date = '—' %}
 {% endif %}
 
-# 🚗 Ford Triplog – Letzte Tour
+# 🚗 Sunrise Ford Triplog – Letzte Tour
 
 ## 📅 Datum: **{{ journey_date }}**
 

@@ -10,7 +10,7 @@ from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-MODULE = ROOT / "custom_components" / "ford_triplog" / "trip_start_position.py"
+MODULE = ROOT / "custom_components" / "sunrise_ford_triplog" / "trip_start_position.py"
 spec = spec_from_file_location("trip_start_position_beta7_r1", MODULE)
 parking = module_from_spec(spec)
 spec.loader.exec_module(parking)
@@ -139,8 +139,8 @@ class ParkGpsStaleTrackerTests(unittest.TestCase):
         self.assertIsNone(result)
 
     def test_coordinator_passes_bounded_tail_to_both_end_paths(self):
-        coordinator = (ROOT / "custom_components" / "ford_triplog" / "coordinator.py").read_text()
-        tracker = (ROOT / "custom_components" / "ford_triplog" / "route_tracker.py").read_text()
+        coordinator = (ROOT / "custom_components" / "sunrise_ford_triplog" / "coordinator.py").read_text()
+        tracker = (ROOT / "custom_components" / "sunrise_ford_triplog" / "route_tracker.py").read_text()
         self.assertIn("def get_recent_points(", tracker)
         self.assertGreaterEqual(coordinator.count("self.route_tracker.get_recent_points("), 2)
         self.assertGreaterEqual(coordinator.count("route_points=recent_route_points"), 2)

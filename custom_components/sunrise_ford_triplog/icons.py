@@ -1,0 +1,21 @@
+"""
+Sunrise Ford Triplog
+
+Material Design Icons.
+
+Version: 1.3.2
+"""
+
+ICON_TRIP_COUNT = "mdi:counter"
+ICON_TRIP_ACTIVE = "mdi:car-connected"
+ICON_DISTANCE = "mdi:map-marker-distance"
+ICON_DURATION = "mdi:timer-outline"
+ICON_DRIVING_TIME = "mdi:clock-time-eight-outline"
+ICON_START = "mdi:map-marker-right"
+ICON_DESTINATION = "mdi:map-marker-left"
+ICON_LAST_DISTANCE = "mdi:map-marker-distance"
+ICON_AVERAGE_SPEED = "mdi:speedometer-medium"
+ICON_CLOCK = "mdi:clock-outline"
+ICON_DRIVING_TIME = "mdi:clock-time-eight-outline"
+ICON_START_TIME = "mdi:clock-start"
+ICON_END_TIME = "mdi:clock-end"

@@ -1,40 +1,40 @@
-# Ford Triplog
+# Sunrise Ford Triplog
 
-![Ford Triplog Banner](docs/images/banner.png)
+![Sunrise Ford Triplog Banner](docs/images/banner.png)
 
 <p align="center">
-<b>Automatic Trip & Charging History for compatible EV data sources in Home Assistant</b>
+<b>Automatic Trip History for compatible vehicle data sources in Home Assistant</b>
 </p>
 
 <p align="center">
 
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.6+-41BDF5?logo=homeassistant)
-![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5)
+![Marketplace](https://img.shields.io/badge/Marketplace-Custom%20repository-41BDF5)
 ![Python](https://img.shields.io/badge/Python-3.12+-3776AB?logo=python)
 ![License](https://img.shields.io/badge/License-MIT-green)
-![Version](https://img.shields.io/github/v/release/weberdomi-ctrl/ford-triplog)
+![Version](https://img.shields.io/github/v/release/Jacid23/sunrise-ford-triplog)
 
 </p>
 
 <p align="center">
-  <a href="https://analytics.home-assistant.io/custom_integrations.json" title="Ford Triplog installations reported through optional Home Assistant Analytics"><img alt="Reported Ford Triplog installations" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fanalytics.home-assistant.io%2Fcustom_integrations.json&amp;query=%24.ford_triplog.total&amp;label=Reported%20Installs&amp;color=41BDF5&amp;logo=homeassistant&amp;cacheSeconds=3600"></a>
-  <a href="https://ko-fi.com/dompressor"><img alt="Buy me a Coffee" src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support-ff5e5b?logo=ko-fi&logoColor=white"></a>
-</p>
 
-<p align="center">
-
-**Automatic Trip Logging • Journey Management • GPS Route Tracking • Daily History • Charging History • Smart Statistics • Intelligent Charging Location Recognition**
+**Automatic Trip Logging • Journey Management • GPS Route Tracking • Daily History • Smart Statistics**
 
 ------------------------------------------------------------------------
 
-Ford Triplog is a Home Assistant custom integration that automatically
-records trips and charging sessions of your Ford electric vehicles.
+Sunrise Ford Triplog is a Home Assistant custom integration that automatically
+records the trips of your Ford vehicles.
 
-Ford Triplog remains Ford-focused. It supports several vehicles in one
-installation: each configured vehicle keeps its own local Trips, charging
-sessions, Journeys, Routes, costs, documents and related history, while the
-shared dashboard entities and the **Triplog** sidebar panel switch between
-loaded vehicles.
+It is a personal fork of [Ford Triplog](https://github.com/weberdomi-ctrl/ford-triplog)
+by weberdomi-ctrl, trimmed down to trip logging: the electric-vehicle and
+charging features of the original are removed. It installs as its own
+integration (`sunrise_ford_triplog`) with its own database, entities and
+sidebar panel, so it can run beside the original Ford Triplog.
+
+It supports several vehicles in one installation: each configured vehicle
+keeps its own local Trips, Journeys, Routes, costs, documents and related
+history, while the shared dashboard entities and the **Sunrise Triplog**
+sidebar panel switch between loaded vehicles.
 
 Ford Connect is the recommended vehicle data source. Compatible FordPass
 entities and other entity-based vehicle sources can be used where available.
@@ -49,31 +49,35 @@ Your data always remains under your control.
 
 ------------------------------------------------------------------------
 
-## Version 2.8.0 — Stable (Build 28011)
+## Version 3.0.0
 
-Ford Triplog 2.8.0 adds the **Triplog sidebar panel** with a day timeline, journey map and live charging row, an optional **second phone** for the Route Tracker, **European currencies** and pence price sensors for home tariffs, and management of **custom receipt parser profiles**. The selected vehicle now survives Home Assistant restarts.
+The first Sunrise release, based on Ford Triplog 2.8.0:
 
-Back up your Home Assistant configuration and the Ford Triplog SQLite database before upgrading. After the upgrade, reload the Triplog panel once without cache (Ctrl+F5).
+- Electric-vehicle features removed: charging sessions, charging locations
+  and databases, tariffs, state of charge, energy and consumption figures,
+  charging receipts and EV warranty types.
+- Own integration domain `sunrise_ford_triplog`, own storage in
+  `/config/.storage/sunrise_ford_triplog/`, own **Sunrise Triplog** panel.
+- Starts with an empty history; it does not read the original Ford Triplog
+  database.
 
-- [Stable 2.8.0 release notes](RELEASE_2.8.0.md)
-- [Installation / upgrade instructions](docs/installation.md)
+- [Installation](docs/installation.md)
 - [Configuration](docs/configuration.md)
-- [Dynamic charging tariff guide](docs/dynamic_charging_tariffs_2_7_beta.md)
-- [Earlier release notes](RELEASE_NOTES.md)
+- [Changelog](CHANGELOG.md)
 
 # Features
 
 ## 🚙 Multi-Vehicle Support
 
-Ford Triplog supports multiple configured vehicles in one local Triplog database.
+Sunrise Ford Triplog supports multiple configured vehicles in one local Triplog database.
 
 Features include:
 
 - Stable internal `vehicle_id` per vehicle
 - VIN/device-based vehicle identity discovery where available
-- Vehicle-scoped Trips, charging sessions, Journeys and Routes
+- Vehicle-scoped Trips, Journeys and Routes
 - Vehicle-scoped current/last state and related metadata
-- Shared Ford Triplog vehicle selector for dashboard/history context, restored after a Home Assistant restart
+- Shared Sunrise Ford Triplog vehicle selector for dashboard/history context, restored after a Home Assistant restart
 - Vehicle-aware options and manual actions
 - Existing dashboard entity IDs remain stable instead of being duplicated for every vehicle
 - Existing pre-2.5 data is migrated to the original vehicle automatically
@@ -91,13 +95,11 @@ sources can be used when they expose the required states.
 - Distance travelled
 - Driving duration
 - Average speed
-- State of Charge (SOC) consumption
-- Estimated energy consumption
 - Smart Trip support
 
 ## 🛣️ Journey Management
 
-Ford Triplog automatically combines related trips and charging sessions into a single Journey.
+Sunrise Ford Triplog automatically combines related trips into a single Journey.
 
 Features include:
 
@@ -105,33 +107,24 @@ Features include:
 - Automatic Journey rebuild
 - Complete Journey timeline
 - Multiple trips per Journey
-- Multiple charging sessions per Journey
 - Pause detection
 - Home-zone based Journey completion
 - Configurable timeout and maximum gap
 - Native Journey sensor
 - Local timezone support
 - Rich dashboard attributes
-- Journey energy balance
-- Start and end battery state
-- Battery energy flow calculation
-- Charging cost summary
-- Average charging price
 
 ------------------------------------------------------------------------
 
 ## 🕓 Daily History
 
-Ford Triplog provides a shared date-based History view for stored driving and charging data.
+Sunrise Ford Triplog provides a shared date-based History view for stored driving data.
 
 Features include:
 
 - Shared History date selection
 - Daily Journey history
 - Daily Route history
-- Daily Charging history
-- Charging-only days
-- Charging receipt access
 - Pause receipt access
 - Synchronized History sensors
 - Home Assistant local calendar dates
@@ -159,7 +152,7 @@ Features include:
 
 ## 🛰️ Route Tracker
 
-Ford Triplog provides optional GPS route recording for individual trips.
+Sunrise Ford Triplog provides optional GPS route recording for individual trips.
 
 The Route Tracker records position points from a separate Home Assistant position source and links the resulting route to the corresponding Trip ID.
 
@@ -187,14 +180,14 @@ Features include:
 
 With two phones, both are recorded during a drive. At the end, the primary phone is checked first, then the secondary one; the first trace that moved and matches the vehicle's start and end within 250 m is used. A phone left at home is therefore ignored.
 
-Route tracking is optional and independent from the normal Ford Triplog vehicle tracker.
-When the auxiliary Route Tracker is not travelling with the vehicle, Ford Triplog keeps the vehicle GPS authoritative instead of storing an implausible phantom route.
+Route tracking is optional and independent from the normal Sunrise Ford Triplog vehicle tracker.
+When the auxiliary Route Tracker is not travelling with the vehicle, Sunrise Ford Triplog keeps the vehicle GPS authoritative instead of storing an implausible phantom route.
 
 ------------------------------------------------------------------------
 
 ## 🗺️ Optional OSRM Route Matching
 
-Ford Triplog can optionally use a local OSRM server to match recorded GPS points to the road network.
+Sunrise Ford Triplog can optionally use a local OSRM server to match recorded GPS points to the road network.
 
 This is especially useful when the selected GPS source provides only a limited number of position updates.
 
@@ -210,7 +203,7 @@ Features include:
 - Route maintenance for rebuilding the latest, raw/failed or all stored routes
 - No dependency on a public routing service
 
-OSRM is completely optional. Without OSRM, Ford Triplog continues to store and display the recorded raw GPS route.
+OSRM is completely optional. Without OSRM, Sunrise Ford Triplog continues to store and display the recorded raw GPS route.
 
 A DACH example for Germany, Austria and Switzerland is available in:
 
@@ -218,80 +211,32 @@ A DACH example for Germany, Austria and Switzerland is available in:
 
 ------------------------------------------------------------------------
 
-## 🔋 Charging History
-
-Automatically records every charging session including:
-
-- Charging duration
-- Start and end SOC
-- Estimated charged energy
-- Charging location
-- Charging provider
-- Linked trip (when available)
-- Journey integration
-- Charging station recognition
-- Manual charging cost editor
-- Fixed, seasonal and dynamic home charging tariffs
-- European currencies with a default currency for new tariffs
-- Dynamic price sensors in `<CURRENCY>/kWh`, `ct/kWh` (EUR), `Rp/kWh` (CHF) and `p/kWh` (GBP)
-- Energy billed by charging provider
-- Charging loss calculation
-- Energy delivered vs. billed
-- Detailed charging cost breakdown
-- Automatic home charging cost calculation
-- Receipt management
-- Multiple receipts per charging session
-- PDF and image receipt upload
-- Optional OCR support
-- OCR parser profiles
-- Date-based Charging History sensor
-- Automatic Ford physical plug-state discovery when supported
-- One physical Ford charging session can survive `COMPLETED/READY -> IN_PROGRESS` resumes while the plug remains connected
-
-------------------------------------------------------------------------
-
 ## 🧾 Receipt Management
 
-Ford Triplog can manage receipts for charging sessions and Journey pauses directly inside Home Assistant.
+Sunrise Ford Triplog can manage receipts for Journey pauses directly inside Home Assistant.
 
 Features include:
 
 - PDF and image receipt upload
-- Multiple receipts per charging session
 - Multiple receipts per Journey pause
 - Receipt browser
 - Open stored receipts
-- Open charging and pause receipts from the History dashboard
+- Open pause receipts from the History dashboard
 - Delete receipts
 - OCR integration (optional)
-- User parser profiles, created from a receipt and managed under **Settings → Parser profiles** (view, edit, delete)
-- Automatic charging data extraction
-
-------------------------------------------------------------------------
-
-## 📍 Intelligent Charging Location Recognition
-
-Charging locations are resolved automatically using multiple sources.
-
-Priority order:
-
-1. Home Assistant zones
-2. Ford charging-session information, when available
-3. Local OpenStreetMap charging database
-4. Address fallback
 
 ------------------------------------------------------------------------
 
 ## 📤 CSV Export
 
-Ford Triplog can export stored history data directly from the Home
+Sunrise Ford Triplog can export stored history data directly from the Home
 Assistant options flow.
 
 Available exports include:
 
 - Trips
 - Journeys
-- Charging sessions
+- Monthly driving statistics
 - Optional start/end date filtering
 - Direct CSV download through Home Assistant
 
@@ -302,28 +247,17 @@ spreadsheet applications or external analysis tools.
 
 ## 📊 Statistics
 
-Ford Triplog continuously maintains:
+Sunrise Ford Triplog continuously maintains:
 
 - Trip statistics
-- Charging statistics
 - Lifetime statistics
-- Energy consumption
-- Average efficiency
 - Native Home Assistant sensors
-- Journey energy balance
-- Journey charging costs
-- Average charging price
-- Battery energy delta
-- Total battery energy flow
 - Top Trip
 - Top Journey
 - Top Day
-- Top Charging providers and locations
-- Largest charging session
 - Top Departures & Destinations
-- Top Routes with trip count, average distance and average consumption
-- Zone-aware and charging-site-aware location statistics
-- Automatic Top Charging refresh after stored charging data or costs are changed
+- Top Routes with trip count and average distance
+- Zone-aware location statistics
 
 ------------------------------------------------------------------------
 
@@ -331,7 +265,7 @@ Ford Triplog continuously maintains:
 
 ## 💰 Vehicle Costs & TCO
 
-Ford Triplog provides a vehicle-scoped operating-cost and Total Cost of Ownership (TCO) module.
+Sunrise Ford Triplog provides a vehicle-scoped operating-cost and Total Cost of Ownership (TCO) module.
 
 Cost areas include:
 
@@ -355,18 +289,15 @@ The TCO overview combines:
 - Maintenance / repairs
 - Tolls / vignettes
 - Other vehicle costs
-- Effective charging costs from the existing charging history
 - Driven distance from the existing driving statistics
 
 The dashboard-facing TCO sensor provides current-month totals, a rolling monthly breakdown, yearly summaries, fixed/variable cost totals and cost per kilometre. When distance is zero, cost per kilometre remains unavailable instead of dividing by zero.
-
-Charging costs are not calculated a second time. Ford Triplog reuses the stored effective charging-session cost, so billed/receipt-derived charging values remain authoritative.
 
 ------------------------------------------------------------------------
 
 ## 📄 Vehicle Data, Documents & Warranty
 
-Ford Triplog can store vehicle master data and related documents independently for each vehicle.
+Sunrise Ford Triplog can store vehicle master data and related documents independently for each vehicle.
 
 Supported master data includes:
 
@@ -378,15 +309,11 @@ Supported master data includes:
 - Power
 - Empty and gross weight
 
-A registration document can be uploaded as PDF or image. When a usable PDF text layer or configured OCR service is available, Ford Triplog can prefill recognized values for review before they are saved.
+A registration document can be uploaded as PDF or image. When a usable PDF text layer or configured OCR service is available, Sunrise Ford Triplog can prefill recognized values for review before they are saved.
 
 Additional vehicle documents can be stored locally, including CoC/IVI, service documents, warranty proofs and other files.
 
-Warranty tracking supports separate limits for:
-
-- Vehicle warranty
-- EV components
-- High-voltage battery
+Warranty tracking supports a vehicle warranty with time and mileage limits.
 
 The vehicle-details sensor combines stored master data, the live odometer where available and remaining warranty time/distance.
 
@@ -394,18 +321,16 @@ The vehicle-details sensor combines stored master data, the live odometer where 
 
 ## 🛟 Configuration Recovery
 
-Ford Triplog stores a recovery snapshot of each successfully loaded vehicle ConfigEntry in SQLite.
+Sunrise Ford Triplog stores a recovery snapshot of each successfully loaded vehicle ConfigEntry in SQLite.
 
 The snapshot contains the vehicle's source-entity mapping and relevant per-vehicle options. The Home Assistant ConfigEntry remains the live configuration; the SQLite copy is a recovery template only.
 
-If a vehicle still exists in the Ford Triplog database but its ConfigEntry is missing, **Add Integration → Ford Triplog** offers **Recover vehicle configuration**. The saved vehicle can be selected and the ConfigEntry recreated while retaining its existing `vehicle_id` and stored history.
-
-Global home tariffs are not duplicated into these snapshots, and automatically discovered Ford plug-state entities remain runtime-only.
+If a vehicle still exists in the Sunrise Ford Triplog database but its ConfigEntry is missing, **Add Integration → Sunrise Ford Triplog** offers **Recover vehicle configuration**. The saved vehicle can be selected and the ConfigEntry recreated while retaining its existing `vehicle_id` and stored history.
 
 ------------------------------------------------------------------------
 ## 📍 User-defined Places
 
-Ford Triplog supports reusable places for automatically enriching Journey pauses.
+Sunrise Ford Triplog supports reusable places for automatically enriching Journey pauses.
 
 A user-defined place can contain:
 
@@ -416,39 +341,27 @@ A user-defined place can contain:
 - Matching radius
 - Optional MDI icon
 
-Places can be created directly from an existing Journey pause. When a later pause occurs inside the configured radius, Ford Triplog can reuse the saved place information automatically.
+Places can be created directly from an existing Journey pause. When a later pause occurs inside the configured radius, Sunrise Ford Triplog can reuse the saved place information automatically.
 
 Manual pause edits retain priority over automatically resolved place data.
 
 ------------------------------------------------------------------------
 
-## ♻️ Recuperation and Monthly Statistics
+## 📅 Monthly Statistics
 
-Ford Triplog extends energy and reporting data with SOC-based net recuperation and monthly summaries.
+Sunrise Ford Triplog summarizes driving data per calendar month:
 
-New statistics include:
-
-- Recovered SOC per Trip
-- SOC-derived net recuperated energy
-- Total recuperation statistics
-- Top recuperation Trip
 - Monthly driving distance
 - Monthly Trip and Journey counts
 - Monthly driving time
-- Monthly net battery energy
-- Monthly average consumption
-- Monthly Home / Work / External charging energy
-- Monthly charging costs and session counts
-- Rolling monthly history and yearly charging summaries
-- CSV export for monthly driving and charging statistics
-
-Recuperation values represent the net SOC gain over a complete Trip. They are not a measurement of all regenerative energy generated during the drive.
+- Rolling monthly history
+- CSV export for monthly driving statistics
 
 ------------------------------------------------------------------------
 
 ## 📡 Vehicle Source Health
 
-Ford Triplog monitors the configured live vehicle-data source.
+Sunrise Ford Triplog monitors the configured live vehicle-data source.
 
 The source-health model distinguishes between:
 
@@ -460,7 +373,7 @@ The source-health model distinguishes between:
 
 A complete outage is only declared when all monitored live source entities remain unavailable for 20 minutes.
 
-Ford Triplog provides:
+Sunrise Ford Triplog provides:
 
 - A connectivity binary sensor for automations
 - A translated status sensor for dashboards and badges
@@ -474,17 +387,10 @@ Short-lived or partial source outages therefore do not immediately create an ale
 
 ## 🧹 Maintenance Tools
 
-Ford Triplog includes guarded maintenance functions for stored history.
+Sunrise Ford Triplog includes guarded maintenance functions for stored history.
 
-- Clearly suspicious charging sessions can be selected and deleted
-- Deletion requires explicit confirmation
-- Dependent Journeys and statistics are rebuilt afterwards
-- The stored last charging session is refreshed when required
-- Existing receipt files are preserved when an invalid charging session
-  is removed
 - Journey rebuild runs in the background and prevents duplicate/queued maintenance runs
 - Historical near-duplicate Trips are filtered deterministically during a full rebuild
-- Short historical Trip/charging overlaps can be reconciled during maintenance when their locations match
 - Stored GPS routes can be rebuilt through the configured OSRM server
 - Route maintenance can rebuild the latest route, raw/failed routes or all routes
 - Raw GPS points are preserved when matched route geometry is rebuilt
@@ -493,33 +399,32 @@ Ford Triplog includes guarded maintenance functions for stored history.
 
 ## 🗃️ Local SQLite Storage
 
-Ford Triplog uses a local SQLite-only storage architecture with vehicle-scoped history, cost, document and recovery data.
+Sunrise Ford Triplog uses a local SQLite-only storage architecture with vehicle-scoped history, cost, document and recovery data.
 
-SQLite is the sole productive Ford Triplog datastore.
+SQLite is the sole productive Sunrise Ford Triplog datastore.
 
 - New and changed Triplog records are written to SQLite
 - Parallel JSON production writes are removed
 - Existing JSON data remains available as a migration/import source
 - Persistent migration markers prevent completed legacy imports from
   being scanned repeatedly after every Home Assistant restart
-- Trips, charging sessions, Journeys, Routes, metadata, caches and
+- Trips, Journeys, Routes, metadata, caches and
   statistics are read from the local SQLite database
 - Vehicle identity is stored centrally and operational data is scoped by `vehicle_id`
 - Existing pre-2.5 rows are migrated to the original vehicle context automatically
-- Home charging tariff periods are stored globally in SQLite and shared across vehicle ConfigEntries
 - Financing, insurance, road tax and variable vehicle expenses are stored per vehicle
 - Vehicle master data, warranties and document metadata are stored per vehicle
 - Successful ConfigEntry configurations are stored as SQLite recovery snapshots
 - Raw GPS route points and OSRM-matched route geometry remain stored
   separately
 - Receipt files remain on the Home Assistant filesystem and their
-  metadata remains linked through Ford Triplog storage
+  metadata remains linked through Sunrise Ford Triplog storage
 - No external database service is required
 
-The SQLite database is stored locally inside the Ford Triplog Home
+The SQLite database is stored locally inside the Sunrise Ford Triplog Home
 Assistant storage directory.
 
-Ford Triplog also persists active Route Tracker data periodically while a
+Sunrise Ford Triplog also persists active Route Tracker data periodically while a
 Trip is running and force-saves it on important lifecycle transitions. This
 reduces route loss after an unexpected Home Assistant interruption without
 writing every individual GPS point directly to SQLite.
@@ -533,14 +438,21 @@ writing every individual GPS point directly to SQLite.
 - A compatible vehicle data integration exposing the required Home Assistant entities
   - Ford Connect is recommended for Ford vehicles
   - FordPass can be used where compatible entities are available
-  - Other entity-based vehicle sources can be used when they expose compatible ignition, odometer, SOC, charging and position data
+  - Other entity-based vehicle sources can be used when they expose compatible ignition, odometer and position data
 - Python 3.12+
 
 ------------------------------------------------------------------------
 
 # Installation
 
-Ford Triplog is installed through the Home Assistant Marketplace (**Settings → Marketplace**, Home Assistant 2026.11 or newer) or through HACS on older versions.
+Sunrise Ford Triplog is installed as a custom repository through the Home
+Assistant Marketplace (**Settings → Marketplace**, Home Assistant 2026.11 or
+newer) or through HACS on older versions:
+
+1. Add `https://github.com/Jacid23/sunrise-ford-triplog` as a custom
+   repository of type **Integration**.
+2. Download **Sunrise Ford Triplog** and restart Home Assistant.
+3. Add it under **Settings → Devices & services → Add integration**.
 
 See the complete installation guide:
 
@@ -553,50 +465,44 @@ available immediately. Some source entities may temporarily show `0`,
 `unknown` or `unavailable` while the configured vehicle integration is
 starting.
 
-Ford Triplog waits for valid numeric source values and ignores temporary
+Sunrise Ford Triplog waits for valid numeric source values and ignores temporary
 `unknown` / `unavailable` states. Drive the vehicle once after setup if the
 vehicle integration has not yet published current telemetry.
 
 Ford Connect is the recommended source for Ford vehicles. FordPass can
 still be used where available, but it is a community-maintained unofficial
-integration and can be affected by Ford backend changes. Ford Triplog can
+integration and can be affected by Ford backend changes. Sunrise Ford Triplog can
 also use other compatible entity-based vehicle sources; Ford-specific
 capabilities remain limited to supported Ford integrations.
-
-Ford Triplog estimates Trip energy from the vehicle SOC change and the
-configured **usable battery capacity**. New installations default to 77 kWh.
-Verify this value in the integration settings for the actual vehicle/battery
-variant, because an incorrect capacity directly scales the calculated kWh and
-average kWh/100 km values.
 
 ------------------------------------------------------------------------
 
 ## Triplog Sidebar
 
-Home Assistant administrators can open **Triplog** in the sidebar. Select a
+Home Assistant administrators can open **Sunrise Triplog** in the sidebar. Select a
 vehicle and a day, or step through days with the arrows.
 
-- **Summary tiles** show distance, driving time, energy used, consumption,
-  charged energy and charging cost for the day.
-- **Timeline:** drives, stops and charges appear in time order. Each drive
-  shows from → to, distance, duration, consumption and battery level; open
-  **Details** for full addresses, speed and SOC figures.
+- **Summary tiles** show distance and driving time for the day.
+- **Timeline:** drives and stops appear in time order. Each drive shows
+  from → to, distance and duration; open **Details** for full addresses and
+  speed.
 - **Map:** the map opens with the whole journey, with each drive in the same
   color as in the timeline. Select a drive to show only its route. Choose a
   light, dark or automatic map style, or Swiss aerial imagery.
-- **Charging now:** a charge in progress appears live and refreshes every
-  minute until it is saved to the history.
 - **Vehicle picture:** where the vehicle integration provides one (for example
   FordPass), it appears at the top right.
 
-Open **Costs and receipts** on a charging session to update its total cost,
-attach a PDF or image, or download an existing receipt. Select the pencil on a
-stop to enter its title, category, location, note or cost.
+Select the pencil on a stop to enter its title, category, location, note or
+cost.
 
 The map loads the MapLibre library from jsDelivr and map tiles from
 OpenFreeMap (or swisstopo for aerial imagery). See [Privacy](docs/privacy.md).
 
 ## Dashboard Examples
+
+> The dashboard examples come from the original project. Some cards still
+> refer to electric-vehicle sensors that 3.0 removed; those cards show as
+> unavailable until the examples are reworked.
 
 Ready-to-use Home Assistant dashboard examples are available in:
 
@@ -620,17 +526,15 @@ Assistant cards and needs no additional frontend components.
    actual entity ID. IDs vary by installation and language. Save and select a
    vehicle at the top of the dashboard to check the cards.
 
-| Placeholder | Ford Triplog entity (English name) |
+| Placeholder | Sunrise Ford Triplog entity (English name) |
 | --- | --- |
 | `select.replace_with_triplog_vehicle_selector` | Vehicle |
 | `sensor.replace_with_triplog_vehicle_details` | Vehicle details |
 | `sensor.replace_with_triplog_cost_overview_tco` | TCO cost overview |
 | `sensor.replace_with_triplog_driving_monthly_statistics` | Monthly driving statistics |
-| `sensor.replace_with_triplog_charging_monthly_statistics` | Monthly charging statistics |
 | `sensor.replace_with_triplog_top_trip` | Top Trip |
 | `sensor.replace_with_triplog_top_day` | Top Day |
 | `sensor.replace_with_triplog_top_journey` | Top Journey |
-| `sensor.replace_with_triplog_top_charging` | Top Charging |
 | `sensor.replace_with_triplog_top_locations` | Top Departures & Destinations |
 | `sensor.replace_with_triplog_top_routes` | Top Routes |
 
@@ -638,26 +542,21 @@ Assistant cards and needs no additional frontend components.
 
 - Vehicle overview
 - Last Trip
-- Last Charge
 - Last Journey
 - Journey timeline
 - Last Route map
 - History date selection
 - Journey History
 - Route History map
-- Charging History
-- Charging receipt History
 - Pause receipt History
-- Charging cost overview
 - Vehicle TCO / cost overview
 - Vehicle details and warranty
-- Journey energy balance
 - Top Departures & Destinations
 - Top Routes
 
 ### OpenStreetMap / Leaflet route map
 
-A simple Google-free option is the HACS **ha-map-card** (`custom:map-card`). Ford Triplog exposes map-ready GeoJSON directly on the Last Route and Route History sensors.
+A simple Google-free option is the HACS **ha-map-card** (`custom:map-card`). Sunrise Ford Triplog exposes map-ready GeoJSON directly on the Last Route and Route History sensors.
 
 Example for Last Route:
 
@@ -665,7 +564,7 @@ Example for Last Route:
 type: custom:map-card
 card_size: 10
 entities:
-  - entity: sensor.your_ford_triplog_last_route
+  - entity: sensor.sunrise_ford_triplog_last_route
     geojson:
       attribute: geojson
       hide_marker: true
@@ -686,71 +585,20 @@ Simply copy the example configuration into Home Assistant and adjust the entity 
 
 # Roadmap
 
-## Version 2.6 – Released
+## Version 3.0 — Released
 
-- Per-vehicle vehicle costs and TCO
-- Financing/leasing with smoothed economic allocation and document support
-- Insurance and road-tax management
-- Maintenance, repairs, toll/vignette and other vehicle expenses with optional receipts
-- Monthly/yearly TCO reporting and cost per kilometre
-- Effective charging costs reused from charging history
-- Vehicle master data, documents and warranty tracking
-- Registration-document and financing-document assisted import through PDF text/OCR where available
-- SQLite-backed vehicle ConfigEntry recovery snapshots and recovery flow
-- Route start/end/centre coordinates for Last Route and Route History
-- Route map focus defaults to the route start
-- Recuperation display-name cleanup
+- Forked from Ford Triplog 2.8.0
+- Electric-vehicle and charging features removed
+- Own integration domain, storage and sidebar panel so it runs beside the original
 
-## Version 2.7 — Released
-
-- Dynamic electricity tariffs through Home Assistant price entities, including ct/kWh and Rp/kWh
-- Per-vehicle and Home Assistant zone-based charging tariffs
-- External metered energy and persisted charging costs
-- Route export improvements
-- Protected parking GPS, OSRM safeguards and charging/unplug reliability
-
-## Version 2.8 — Stable
-
-- Triplog sidebar panel with day summary, timeline, journey map and live charging row
-- Optional second phone for the Route Tracker
-- European currencies and pence price sensors for home tariffs
-- Custom receipt parser profile management
-- Vehicle selection restored after restarts
-
-## Next
-
-- Filter implausible first phone GPS points before OSRM matching ([#101](https://github.com/weberdomi-ctrl/ford-triplog/issues/101))
-- Optional EV versus combustion-engine cost comparison ([#75](https://github.com/weberdomi-ctrl/ford-triplog/issues/75))
-
-## 3.x – Research
-
-- Manufacturer-neutral Triplog core with vehicle-specific adapters
-- Read-only vehicle adapters beyond Ford where technically feasible
-- Further separation of source-specific capabilities from the common Triplog core
-
-Complete roadmap:
-
-➡ **[ROADMAP.md](ROADMAP.md)**
+The history of the original project up to 2.8.0 is in [CHANGELOG.md](CHANGELOG.md).
 
 ------------------------------------------------------------------------
 
-# Contributing
+# Issues
 
-Bug reports, feature requests and pull requests are welcome.
-
-Contribution guide:
-
-➡ **[CONTRIBUTING.md](CONTRIBUTING.md)**
-
-------------------------------------------------------------------------
-
-# Support
-
-If Ford Triplog is useful to you, consider supporting future development.
-
-➡ **[Buy me a Coffee](https://ko-fi.com/dompressor)**
-
-Every contribution helps improving the project.
+This is a personal fork. Report problems with this version in this
+repository's [issues](https://github.com/Jacid23/sunrise-ford-triplog/issues).
 
 ------------------------------------------------------------------------
 
@@ -766,19 +614,10 @@ Release information:
 
 ------------------------------------------------------------------------
 
-# Help translate Ford Triplog
-
-Want to see Ford Triplog in your native language?
-
-New translations and improvements to existing ones are always welcome. Simply submit a Pull Request with your translation files.
-
-Every contribution helps make Ford Triplog more accessible to the Home Assistant community. Thank you!
-
-------------------------------------------------------------------------
-
 # License
 
-Ford Triplog is released under the MIT License.
+Sunrise Ford Triplog is released under the MIT License, like the original
+Ford Triplog it is based on.
 
 See **LICENSE** for details.
 
@@ -786,7 +625,7 @@ See **LICENSE** for details.
 
 # Disclaimer
 
-Ford Triplog is an independent community project.
+Sunrise Ford Triplog is an independent community project.
 
 It is not affiliated with or endorsed by Ford Motor Company.
 
@@ -794,6 +633,6 @@ Ford®, FordPass® and all related trademarks belong to their respective owners.
 
 ------------------------------------------------------------------------
 
-# Made for the Home Assistant Community ❤️
+# Credits
 
-If you like Ford Triplog, consider giving the project a ⭐ on GitHub.
+Based on [Ford Triplog](https://github.com/weberdomi-ctrl/ford-triplog) by weberdomi-ctrl.

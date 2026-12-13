@@ -1,19 +1,19 @@
-# Ford Triplog – Einfaches Dashboard einrichten
+# Sunrise Ford Triplog – Einfaches Dashboard einrichten
 
 Diese Anleitung richtet sich an Einsteiger, die Fahrzeugdaten, die letzte Ladung, Ladekosten und die Ladehistorie in Home Assistant anzeigen möchten.
 
-**Wichtig:** Ford Triplog erstellt kein Dashboard und keinen Seitenleisten-Eintrag automatisch. Die Vorlage verwendet ausschliesslich Home-Assistant-Standardkarten; zusätzliche HACS-Karten sind nicht erforderlich.
+**Wichtig:** Sunrise Ford Triplog erstellt kein Dashboard und keinen Seitenleisten-Eintrag automatisch. Die Vorlage verwendet ausschliesslich Home-Assistant-Standardkarten; zusätzliche HACS-Karten sind nicht erforderlich.
 
 ## 1. Voraussetzungen
 
-- Ford Triplog ist eingerichtet und liefert bereits Daten.
-- Für Batteriestand, Reichweite und Kilometerstand sind passende Entitäten aus deiner Fahrzeug-Integration vorhanden (z. B. FordPass). Diese drei Werte stammen nicht zwangsläufig aus Ford Triplog.
+- Sunrise Ford Triplog ist eingerichtet und liefert bereits Daten.
+- Für Batteriestand, Reichweite und Kilometerstand sind passende Entitäten aus deiner Fahrzeug-Integration vorhanden (z. B. FordPass). Diese drei Werte stammen nicht zwangsläufig aus Sunrise Ford Triplog.
 - Du kannst Dashboards in Home Assistant bearbeiten.
 
 ## 2. Entity-IDs ermitteln
 
 1. Öffne **Entwicklerwerkzeuge → Zustände**.
-2. Suche nach `ford_triplog` und notiere die tatsächlichen Entity-IDs für:
+2. Suche nach `sunrise_ford_triplog` und notiere die tatsächlichen Entity-IDs für:
    - Letzter Ladevorgang (Attribut `cost_total`, `energy_added_kwh`)
    - Charging History (Attribut `charges`)
    - Letzte Tour / Tour-Übersicht (Attribut `distance_km`)
@@ -33,12 +33,12 @@ Diese Anleitung richtet sich an Einsteiger, die Fahrzeugdaten, die letzte Ladung
    - `sensor.MEIN_AUTO_BATTERIESTAND`
    - `sensor.MEIN_AUTO_REICHWEITE`
    - `sensor.MEIN_AUTO_KILOMETERSTAND`
-   - `sensor.garage_ford_triplog_letzter_ladevorgang`
-   - `sensor.garage_ford_triplog_charging_history`
-   - `sensor.garage_ford_triplog_letzte_tour_ubersicht`
+   - `sensor.garage_sunrise_ford_triplog_letzter_ladevorgang`
+   - `sensor.garage_sunrise_ford_triplog_charging_history`
+   - `sensor.garage_sunrise_ford_triplog_letzte_tour_ubersicht`
 7. Speichere das Dashboard.
 
-Falls du ein bereits benutztes Dashboard hast, **nicht dessen komplette Konfiguration ersetzen**. Erstelle besser ein separates Dashboard für Ford Triplog.
+Falls du ein bereits benutztes Dashboard hast, **nicht dessen komplette Konfiguration ersetzen**. Erstelle besser ein separates Dashboard für Sunrise Ford Triplog.
 
 ## 4. Was zeigt die Vorlage?
 
@@ -59,10 +59,10 @@ Die History-Sensoren liefern nicht automatisch eine beliebig lange Liste aller L
 ## 6. Wenn nichts angezeigt wird
 
 - **„Entität nicht verfügbar“:** Entity-ID in der YAML überprüfen.
-- **Keine letzte Ladung:** Prüfen, ob Ford Triplog schon einen Ladevorgang aufgezeichnet hat.
+- **Keine letzte Ladung:** Prüfen, ob Sunrise Ford Triplog schon einen Ladevorgang aufgezeichnet hat.
 - **Keine Ladehistorie:** Den ausgewählten History-Tag prüfen; eventuell existiert an diesem Tag keine Ladung.
 - **Fahrzeugwerte fehlen:** Die drei Fahrzeug-Entitäten aus deiner Ford-/Fahrzeug-Integration einsetzen.
 
 ## Weitere Beispiele
 
-Die umfangreicheren Vorlagen befinden sich unter [docs/examples](https://github.com/weberdomi-ctrl/ford-triplog/tree/main/docs/examples), unter anderem für die letzte Ladung, Ladehistorie, Fahrten und Routen.
+Die umfangreicheren Vorlagen befinden sich unter [docs/examples](https://github.com/Jacid23/sunrise-ford-triplog/tree/main/docs/examples), unter anderem für die letzte Ladung, Ladehistorie, Fahrten und Routen.

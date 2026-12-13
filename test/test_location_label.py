@@ -8,7 +8,7 @@ import importlib.util
 import unittest
 from pathlib import Path
 
-_PATH = Path(__file__).resolve().parents[1] / "custom_components" / "ford_triplog" / "location_label.py"
+_PATH = Path(__file__).resolve().parents[1] / "custom_components" / "sunrise_ford_triplog" / "location_label.py"
 _SPEC = importlib.util.spec_from_file_location("ft_location_label", _PATH)
 label = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(label)

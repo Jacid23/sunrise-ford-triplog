@@ -2,7 +2,7 @@
 
 # Security Policy
 
-The security of Ford Triplog is important.
+The security of Sunrise Ford Triplog is important.
 
 If you discover a security vulnerability, please report it responsibly instead of creating a public GitHub issue.
 
@@ -35,7 +35,7 @@ Include as much information as possible:
 - Actual behavior
 - Potential impact
 - Home Assistant version
-- Ford Triplog version
+- Sunrise Ford Triplog version
 
 If possible, also include:
 
@@ -64,13 +64,13 @@ Critical vulnerabilities will receive the highest priority.
 
 Please allow reasonable time for a fix before publicly disclosing a vulnerability.
 
-Responsible disclosure helps protect all Ford Triplog users.
+Responsible disclosure helps protect all Sunrise Ford Triplog users.
 
 ---
 
 # Scope
 
-This policy applies to the Ford Triplog integration itself.
+This policy applies to the Sunrise Ford Triplog integration itself.
 
 Examples include:
 
@@ -95,7 +95,7 @@ Examples include:
 
 # Data Protection
 
-Ford Triplog follows a local-first architecture.
+Sunrise Ford Triplog follows a local-first architecture.
 
 The integration:
 
@@ -115,7 +115,7 @@ Users are encouraged to:
 
 - Keep Home Assistant up to date.
 - Keep HACS updated.
-- Keep Ford Triplog updated.
+- Keep Sunrise Ford Triplog updated.
 - Protect Home Assistant with strong authentication.
 - Enable Multi-Factor Authentication where possible.
 - Create regular backups.
@@ -125,7 +125,7 @@ Users are encouraged to:
 
 # Third-Party Dependencies
 
-Ford Triplog depends on several external projects.
+Sunrise Ford Triplog depends on several external projects.
 
 Security updates for these components are managed by their respective maintainers.
 
@@ -142,4 +142,4 @@ Examples include:
 
 Thank you to everyone who reports security issues responsibly.
 
-Responsible disclosure helps keep Ford Triplog reliable and secure for the entire community.
+Responsible disclosure helps keep Sunrise Ford Triplog reliable and secure for the entire community.

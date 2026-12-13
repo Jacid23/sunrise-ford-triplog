@@ -41,7 +41,7 @@ spiderfy: true
 show_traffic: true
 weather_layer: none
 geojson_layers:
-  - entity: sensor.garage_ford_triplog_last_route
+  - entity: sensor.garage_sunrise_ford_triplog_last_route
     attribute: geojson
     stroke_color: '#780202'
     stroke_width: 3
@@ -66,7 +66,7 @@ travel_panel_position: above
 show_travel_panel_toggle_button: false
 show_travel_panel_toggle_button_position: LEFT_BOTTOM
 entities:
-  - entity: sensor.garage_ford_triplog_last_route
+  - entity: sensor.garage_sunrise_ford_triplog_last_route
     icon_size: 20
     polyline_color: '#ffffff'
     polyline_width: 1

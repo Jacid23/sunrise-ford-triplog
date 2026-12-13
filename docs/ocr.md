@@ -1,10 +1,10 @@
 # OCR Receipt Recognition
 
-Ford Triplog supports an optional local OCR service for automatic receipt recognition.
+Sunrise Ford Triplog supports an optional local OCR service for automatic receipt recognition.
 
 OCR is **completely optional**.
 
-Ford Triplog works without OCR. Receipts can always be uploaded and managed manually.
+Sunrise Ford Triplog works without OCR. Receipts can always be uploaded and managed manually.
 
 ---
 
@@ -100,7 +100,7 @@ Expected response:
 ```json
 {
   "status": "ok",
-  "service": "Ford Triplog OCR",
+  "service": "Sunrise Ford Triplog OCR",
   "version": "1.0.0"
 }
 ```
@@ -113,7 +113,7 @@ Settings
 
 → Devices & Services
 
-→ Ford Triplog
+→ Sunrise Ford Triplog
 
 → Configure
 
@@ -130,7 +130,7 @@ Configure:
 | API Key | your-secret-key |
 | Timeout | 30 seconds |
 
-Ford Triplog automatically performs a connection test.
+Sunrise Ford Triplog automatically performs a connection test.
 
 If successful, the following information is displayed:
 
@@ -270,7 +270,7 @@ Verify:
 
 No.
 
-Ford Triplog works completely without OCR.
+Sunrise Ford Triplog works completely without OCR.
 
 ---
 

@@ -8,7 +8,7 @@ from unittest import TestCase
 from test_osrm_chunk_guard_beta7_r10 import quality
 from test_trip_start_position_beta7_r1 import ACTUAL, OFF, STALE, parked, parking, phone_point, stable_vehicle
 
-source = Path(__file__).resolve().parents[1] / "custom_components/ford_triplog/route_tracker.py"
+source = Path(__file__).resolve().parents[1] / "custom_components/sunrise_ford_triplog/route_tracker.py"
 module = ast.parse(source.read_text())
 tracker = next(node for node in module.body if isinstance(node, ast.ClassDef))
 tracker.body = [

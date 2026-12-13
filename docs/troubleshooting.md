@@ -1,6 +1,6 @@
 # Troubleshooting
 
-This document describes the most common issues encountered when using Ford Triplog and provides recommended solutions.
+This document describes the most common issues encountered when using Sunrise Ford Triplog and provides recommended solutions.
 
 If a problem persists after following these steps, please open a GitHub issue and include the Home Assistant diagnostics file.
 
@@ -11,25 +11,25 @@ If a problem persists after following these steps, please open a GitHub issue an
 Before troubleshooting a specific problem, verify the following:
 
 - Home Assistant is fully updated.
-- Ford Triplog is updated to the latest version.
+- Sunrise Ford Triplog is updated to the latest version.
 - The FordPass integration is working correctly.
-- Home Assistant has been restarted after installing or updating Ford Triplog.
+- Home Assistant has been restarted after installing or updating Sunrise Ford Triplog.
 
 ---
 
-# Trips or Charges Are Recorded, but No Ford Triplog Entities Appear
+# Trips or Charges Are Recorded, but No Sunrise Ford Triplog Entities Appear
 
 **Affected versions:** 2.6.1 and early 2.7 betas (see [issue #96](https://github.com/weberdomi-ctrl/ford-triplog/issues/96)).
 
-**Symptom:** A new installation with one vehicle records trips and charging sessions, and export works, but the shared Ford Triplog sensor, binary-sensor and select entities are missing.
+**Symptom:** A new installation with one vehicle records trips and charging sessions, and export works, but the shared Sunrise Ford Triplog sensor, binary-sensor and select entities are missing.
 
 **Cause:** A new vehicle may get SQLite `vehicle_id=2` while the earlier code created the shared public entity set only for `vehicle_id=1`.
 
 **Resolution:** Install **2.7.0 (build 27039)** or a later version containing the fix, then restart Home Assistant. Verify that the shared entity group appears. The new code assigns the shared entity group to one loaded ConfigEntry independently of the vehicle ID.
 
-Do **not** delete `/config/.storage/ford_triplog/`, recreate the SQLite database, change `vehicle_id` fields or rename entity unique IDs to work around this problem. Your trip and charge history should remain untouched.
+Do **not** delete `/config/.storage/sunrise_ford_triplog/`, recreate the SQLite database, change `vehicle_id` fields or rename entity unique IDs to work around this problem. Your trip and charge history should remain untouched.
 
-If the problem remains after installing the updated build, check the Home Assistant integration log and the device/entity registry, and report the Home Assistant version, Ford Triplog build, number of Ford Triplog ConfigEntries and sanitized error messages in issue #96. Remove VINs, addresses and GPS coordinates before sharing logs.
+If the problem remains after installing the updated build, check the Home Assistant integration log and the device/entity registry, and report the Home Assistant version, Sunrise Ford Triplog build, number of Sunrise Ford Triplog ConfigEntries and sanitized error messages in issue #96. Remove VINs, addresses and GPS coordinates before sharing logs.
 
 ## Currency label still shows CHF when the contract uses EUR
 
@@ -124,7 +124,7 @@ Charging sessions are finalized when charging stops.
 
 Occasionally, FordPass may temporarily stop reporting charging.
 
-Ford Triplog includes recovery mechanisms to reduce false charging completions.
+Sunrise Ford Triplog includes recovery mechanisms to reduce false charging completions.
 
 If the problem occurs repeatedly, verify that the FordPass integration remains connected.
 
@@ -132,7 +132,7 @@ If the problem occurs repeatedly, verify that the FordPass integration remains c
 
 # Charging Location Not Recognized
 
-Ford Triplog searches charging locations in the following order:
+Sunrise Ford Triplog searches charging locations in the following order:
 
 ```
 FordPass
@@ -177,7 +177,7 @@ If no charging database can be selected:
 Verify:
 
 - internet connection
-- latest Ford Triplog version
+- latest Sunrise Ford Triplog version
 - supported country
 
 The database is downloaded directly from the integration.
@@ -232,7 +232,7 @@ If multiple charging locations exist in the same area:
 - remove obsolete charging locations
 - keep only the preferred location
 
-Ford Triplog always attempts to select the best matching location.
+Sunrise Ford Triplog always attempts to select the best matching location.
 
 ---
 
@@ -276,7 +276,7 @@ Very short interruptions normally do not affect the recorded trip.
 
 If Home Assistant restarts while charging:
 
-Ford Triplog attempts to restore the active charging session automatically.
+Sunrise Ford Triplog attempts to restore the active charging session automatically.
 
 The final charging history depends on the vehicle information available after startup.
 
@@ -295,7 +295,7 @@ Devices & Services
 
 ↓
 
-Ford Triplog
+Sunrise Ford Triplog
 
 ↓
 
@@ -305,7 +305,7 @@ Download Diagnostics
 When reporting a bug, include:
 
 - Home Assistant version
-- Ford Triplog version
+- Sunrise Ford Triplog version
 - FordPass version
 - Diagnostics file
 - Relevant log entries
@@ -314,7 +314,7 @@ When reporting a bug, include:
 
 # Debug Logging
 
-If requested during troubleshooting, enable debug logging for Ford Triplog.
+If requested during troubleshooting, enable debug logging for Sunrise Ford Triplog.
 
 This provides additional information about:
 
@@ -359,7 +359,7 @@ Trip records are intended to represent the recorded vehicle data.
 GitHub Issues:
 
 ```
-https://github.com/weberdomi-ctrl/ford-triplog/issues
+https://github.com/Jacid23/sunrise-ford-triplog/issues
 ```
 
 Please include diagnostics whenever possible.
@@ -371,7 +371,7 @@ Please include diagnostics whenever possible.
 If the problem cannot be resolved:
 
 1. Update Home Assistant.
-2. Update Ford Triplog.
+2. Update Sunrise Ford Triplog.
 3. Restart Home Assistant.
 4. Download diagnostics.
 5. Open a GitHub issue with a detailed description of the problem.

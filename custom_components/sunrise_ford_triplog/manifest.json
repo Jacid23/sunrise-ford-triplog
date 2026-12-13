@@ -1,0 +1,26 @@
+{
+  "domain": "sunrise_ford_triplog",
+  "name": "Sunrise Ford Triplog",
+  "after_dependencies": [],
+  "codeowners": [
+    "@Jacid23"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "file_upload",
+    "http",
+    "panel_custom",
+    "websocket_api"
+  ],
+  "documentation": "https://github.com/Jacid23/sunrise-ford-triplog",
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/Jacid23/sunrise-ford-triplog/issues",
+  "loggers": [
+    "custom_components.sunrise_ford_triplog"
+  ],
+  "requirements": [
+    "pypdf==5.9.0"
+  ],
+  "version": "3.0.0"
+}

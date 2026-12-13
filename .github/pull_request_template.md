@@ -35,8 +35,6 @@ Examples:
 - [ ] Fresh installation
 - [ ] Upgrade from previous version
 - [ ] Trip recording
-- [ ] Charging session detection
-- [ ] Charging location detection
 - [ ] Configuration flow
 - [ ] Options flow
 - [ ] Home Assistant restart

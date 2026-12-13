@@ -3,7 +3,7 @@ import importlib.util
 from pathlib import Path
 import unittest
 
-MODULE = Path(__file__).resolve().parents[1] / "custom_components" / "ford_triplog" / "osrm_policy.py"
+MODULE = Path(__file__).resolve().parents[1] / "custom_components" / "sunrise_ford_triplog" / "osrm_policy.py"
 SPEC = importlib.util.spec_from_file_location("ford_triplog_osrm_policy", MODULE)
 POLICY = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(POLICY)

@@ -17,7 +17,7 @@ from unittest import IsolatedAsyncioTestCase, TestCase
 from unittest.mock import AsyncMock
 
 ROOT = Path(__file__).resolve().parents[1]
-COMPONENT = ROOT / "custom_components" / "ford_triplog"
+COMPONENT = ROOT / "custom_components" / "sunrise_ford_triplog"
 PKG = "_ford_triplog_osrm_r10_test"
 package = types.ModuleType(PKG)
 package.__path__ = [str(COMPONENT)]

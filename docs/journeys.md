@@ -1,8 +1,8 @@
 # Journeys
 
-Journeys are one of the key features introduced in Ford Triplog 1.6.
+Journeys are one of the key features introduced in Sunrise Ford Triplog 1.6.
 
-Instead of treating every trip independently, Ford Triplog automatically groups related trips and charging sessions into a single Journey, providing a complete view of your daily driving.
+Instead of treating every trip independently, Sunrise Ford Triplog automatically groups related trips and charging sessions into a single Journey, providing a complete view of your daily driving.
 
 ---
 
@@ -10,7 +10,7 @@ Instead of treating every trip independently, Ford Triplog automatically groups 
 
 A Journey starts automatically when a new trip begins.
 
-While the Journey is active, Ford Triplog continuously collects:
+While the Journey is active, Sunrise Ford Triplog continuously collects:
 
 - Trips
 - Pauses
@@ -47,7 +47,7 @@ Although four individual trips were made, they belong to one complete Journey.
 
 # Journey Completion
 
-Ford Triplog automatically detects when a Journey has finished.
+Sunrise Ford Triplog automatically detects when a Journey has finished.
 
 A Journey can end in several ways.
 
@@ -69,7 +69,7 @@ This prevents Journeys from remaining open indefinitely.
 
 ## Maximum Journey Gap
 
-If the time between two trips exceeds the configured Maximum Journey Gap, Ford Triplog starts a new Journey.
+If the time between two trips exceeds the configured Maximum Journey Gap, Sunrise Ford Triplog starts a new Journey.
 
 This allows multiple independent Journeys on the same day.
 
@@ -123,7 +123,7 @@ Available settings include:
 - Journey Timeout
 - Maximum Journey Gap
 
-These options allow Ford Triplog to adapt to different driving habits.
+These options allow Sunrise Ford Triplog to adapt to different driving habits.
 
 ---
 
@@ -144,9 +144,9 @@ Journey History exposes this information for the selected date so it can be used
 
 # Local Storage
 
-Journeys are stored locally through the Ford Triplog Storage Manager.
+Journeys are stored locally through the Sunrise Ford Triplog Storage Manager.
 
-Ford Triplog 2.2 supports JSON and SQLite during the parallel-storage transition. No external database server or cloud service is required.
+Sunrise Ford Triplog 2.2 supports JSON and SQLite during the parallel-storage transition. No external database server or cloud service is required.
 
 All Journey information remains under your control.
 
@@ -167,7 +167,7 @@ Journey Management provides several advantages:
 
 # Export
 
-Ford Triplog 2.2 can export Journey history as CSV.
+Sunrise Ford Triplog 2.2 can export Journey history as CSV.
 
 The export can optionally be filtered by date and downloaded directly through Home Assistant.
 

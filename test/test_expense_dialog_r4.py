@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import unittest
 
-ROOT = Path(__file__).resolve().parents[1] / "custom_components" / "ford_triplog"
+ROOT = Path(__file__).resolve().parents[1] / "custom_components" / "sunrise_ford_triplog"
 SOURCE = (ROOT / "config_flow.py").read_text(encoding="utf-8")
 AST = ast.parse(SOURCE)
 
@@ -55,7 +55,7 @@ class ExpenseDialogR4Tests(unittest.TestCase):
     def test_version_matches_build(self):
         version = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))["version"]
         constants = (ROOT / "const.py").read_text(encoding="utf-8")
-        self.assertRegex(version, r"^2\.\d+\.\d+(?:-beta\.\d+(?:-r\d+)?)?$")
+        self.assertRegex(version, r"^3\.\d+\.\d+(?:-beta\.\d+(?:-r\d+)?)?$")
         self.assertIn(f'VERSION: Final = "{version}"', constants)
         version_prefix = version.split("-", 1)[0].replace(".", "")
         self.assertRegex(constants, rf'BUILD: Final = "{version_prefix}\d+"')

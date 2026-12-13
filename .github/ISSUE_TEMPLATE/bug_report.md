@@ -1,6 +1,6 @@
 ---
 name: Bug Report
-about: Report a reproducible problem with Ford Triplog
+about: Report a reproducible problem with Sunrise Ford Triplog
 title: "[Bug]: "
 labels: bug
 assignees: ""
@@ -43,7 +43,7 @@ Version:
 
 ---
 
-# Ford Triplog
+# Sunrise Ford Triplog
 
 Version:
 
@@ -81,7 +81,6 @@ Please confirm the following:
 - [ ] Vehicle Tracker configured
 - [ ] Ignition entity configured
 - [ ] Odometer configured
-- [ ] State of Charge configured
 
 ---
 

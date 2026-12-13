@@ -1,0 +1,1293 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sunrise Ford Triplog",
+        "description": "Skonfiguruj Sunrise Ford Triplog.",
+        "data": {
+          "ignition": "Zapłon",
+          "odometer": "Przebieg",
+          "tracker": "Lokalizator pojazdu",
+          "smart_trip": "Włącz Smart Trip",
+          "smart_trip_timeout": "Limit czasu Smart Trip (sekundy)"
+        },
+        "data_description": {
+          "smart_trip": "Krótkie postoje są wstrzymywane i łączone w jeden przejazd.",
+          "smart_trip_timeout": "Czas do ostatecznego zakończenia wstrzymanego przejazdu."
+        },
+        "menu_options": {
+          "recover_vehicle": "Przywróć konfigurację pojazdu",
+          "new_vehicle": "Skonfiguruj nowy pojazd"
+        }
+      },
+      "duplicate_vehicle": {
+        "title": "Pojazd jest już skonfigurowany",
+        "description": "VIN {vin} jest już przypisany do **{vehicle}**. Dla tej konfiguracji wykryto źródło **{source}**.\n\nW normalnym użyciu należy korzystać z istniejącego pojazdu. Do testów obsługi wielu pojazdów ten sam VIN można świadomie utworzyć jako osobny pojazd testowy.",
+        "data": {
+          "create_test_vehicle": "Utwórz jako osobny pojazd testowy"
+        },
+        "data_description": {
+          "create_test_vehicle": "Tworzy nowy vehicle_id dla tego źródła mimo istniejącego VIN. Używać tylko do testów."
+        }
+      },
+      "new_vehicle": {
+        "title": "Skonfiguruj nowy pojazd",
+        "description": "Skonfiguruj Sunrise Ford Triplog dla nowego pojazdu.",
+        "data": {
+          "ignition": "Zapłon",
+          "odometer": "Przebieg",
+          "tracker": "Lokalizator pojazdu",
+          "smart_trip": "Włącz Smart Trip",
+          "smart_trip_timeout": "Limit czasu Smart Trip (sekundy)",
+          "standalone_test_vehicle": "Utwórz pojazd testowy (bez czujników)"
+        },
+        "data_description": {
+          "smart_trip": "Krótkie postoje są wstrzymywane i łączone w jeden przejazd.",
+          "smart_trip_timeout": "Czas do ostatecznego zakończenia wstrzymanego przejazdu."
+        }
+      },
+      "recover_vehicle": {
+        "title": "Przywróć konfigurację pojazdu",
+        "description": "W lokalnej bazie SQLite istnieje pojazd Sunrise Ford Triplog bez wpisu konfiguracji Home Assistant. Wybierz pojazd, którego zapisaną konfigurację chcesz przywrócić.",
+        "data": {
+          "recovery_vehicle": "Zapisany pojazd"
+        }
+      },
+      "recover_vehicle_confirm": {
+        "title": "Potwierdź przywracanie pojazdu",
+        "description": "Przywrócić **{vehicle}** z lokalnej migawki konfiguracji?\n\nVIN: **{vin}**  \nŹródło: **{source}**  \nMigawka: **{snapshot_version} / build {snapshot_build}**  \nOstatnia aktualizacja: **{updated_at}**\n\nZapisane encje źródłowe Home Assistant i ustawienia pojazdu zostaną odtworzone. Można je później zmienić w ustawieniach Sunrise Ford Triplog.",
+        "data": {
+          "recovery_confirm": "Przywróć konfigurację"
+        }
+      }
+    },
+    "error": {
+      "ford_triplog_entity_not_allowed": "Encje Sunrise Ford Triplog nie mogą być używane jako źródło danych.",
+      "recovery_snapshot_missing": "Wybrana migawka konfiguracji nie jest już dostępna.",
+      "missing_vehicle_sources": "Zwykły pojazd wymaga zapłonu, licznika i lokalizatora."
+    },
+    "abort": {
+      "vehicle_already_configured": "Pojazd {vehicle} jest już skonfigurowany. Nie utworzono drugiego pojazdu.",
+      "duplicate_vehicle_context_lost": "Utracono kontekst konfiguracji duplikatu pojazdu. Rozpocznij dodawanie pojazdu ponownie.",
+      "recovery_snapshot_missing": "Zapisana migawka konfiguracji nie jest już dostępna."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Sunrise Ford Triplog",
+        "description": "Aktualny pojazd: {vehicle_name} (ID {vehicle_id})\n\nWybierz obszar, który chcesz skonfigurować.",
+        "menu_options": {
+          "vehicle_context": "Pojazd",
+          "settings": "Ustawienia",
+          "journey_management": "Zarządzaj podróżami",
+          "route_management": "Konserwacja tras",
+          "pause_management": "Zarządzaj postojami",
+          "export": "Eksport danych",
+          "user_places": "Custom places",
+          "insurance_management": "Ubezpieczenie",
+          "tax_management": "Podatek drogowy",
+          "financing_management": "Finansowanie pojazdu",
+          "vehicle_data_management": "Dane i dokumenty pojazdu",
+          "maintenance_management": "Serwis i naprawy",
+          "toll_management": "Opłaty drogowe i winiety",
+          "other_cost_management": "Inne koszty",
+          "costs_management": "Koszty"
+        },
+        "menu_option_descriptions": {
+          "vehicle_context": "Wybierz pojazd używany dla ustawień, konserwacji i eksportu danych pojazdu.",
+          "settings": "Edytuj ustawienia przejazdów i pojazdu.",
+          "journey_management": "Aktualizuj, przeliczaj lub usuwaj podróże.",
+          "route_management": "Ponownie dopasuj zapisane trasy przez OSRM bez zmiany surowych punktów GPS.",
+          "pause_management": "Uzupełniaj postoje o tytuł, kategorię, miejsce, notatkę i koszty.",
+          "export": "Eksportuj zapisane dane Sunrise Ford Triplog do pliku CSV.",
+          "user_places": "Manage places for automatic pause assignment.",
+          "insurance_management": "Zarządzaj polisami ubezpieczeniowymi pojazdu i rocznymi składkami TCO.",
+          "tax_management": "Zarządzaj rocznym podatkiem od pojazdu i opłatami pojazdowymi.",
+          "financing_management": "Zarządzaj leasingiem, finansowaniem i zakupem pojazdu.",
+          "vehicle_data_management": "Zarządzaj dokumentem rejestracyjnym i innymi dokumentami pojazdu.",
+          "maintenance_management": "Zarządzaj kosztami serwisu, napraw, opon i innymi kosztami warsztatowymi wraz z fakturami.",
+          "toll_management": "Zarządzaj opłatami drogowymi i winietami z opcjonalnym okresem ważności i dokumentem.",
+          "other_cost_management": "Zarządzaj dowodem rejestracyjnym, tablicami, zmianami administracyjnymi i innymi jednorazowymi kosztami pojazdu.",
+          "costs_management": "Zarządzaj finansowaniem, ubezpieczeniem, podatkami i innymi kosztami pojazdu."
+        }
+      },
+      "settings": {
+        "title": "Ustawienia",
+        "description": "Pojazd: {vehicle_name} (ID {vehicle_id})\n\nWybierz obszar, który chcesz skonfigurować.",
+        "menu_options": {
+          "general_settings": "Ustawienia ogólne",
+          "route_tracker_settings": "Rejestrator trasy",
+          "ocr_settings": "Połączenie OCR",
+          "init": "Wróć do menu głównego",
+          "osrm_settings": "Wygładzanie trasy OSRM",
+          "vehicle_sensors": "Czujniki pojazdu",
+          "vehicle_settings": "Pojazd"
+        },
+        "menu_option_descriptions": {
+          "general_settings": "Edytuj opcje przejazdów i pojazdu.",
+          "route_tracker_settings": "Skonfiguruj oddzielne źródło GPS do rejestrowania trasy. Istniejący lokalizator pojazdu pozostaje bez zmian.",
+          "ocr_settings": "Skonfiguruj opcjonalną lokalną usługę OCR i sprawdź połączenie.",
+          "init": "Wróć do przeglądu Sunrise Ford Triplog.",
+          "osrm_settings": "Skonfiguruj opcjonalną lokalną usługę OSRM do wygładzania trasy i sprawdź połączenie.",
+          "vehicle_sensors": "Zmień encje pojazdu używane przez Sunrise Ford Triplog.",
+          "vehicle_settings": "Wyświetl wykrytą tożsamość pojazdu i zmień jego nazwę."
+        }
+      },
+      "journey_management": {
+        "title": "Zarządzaj podróżami",
+        "description": "Wybierz działanie dla zapisanych podróży.",
+        "menu_options": {
+          "journey_update": "Aktualizuj podróże",
+          "journey_rebuild": "Przelicz podróże ponownie",
+          "journey_delete": "Usuń podróże",
+          "init": "Wróć do menu głównego"
+        },
+        "menu_option_descriptions": {
+          "journey_update": "Utwórz brakujące podróże w wybranym zakresie dat.",
+          "journey_rebuild": "Usuń i ponownie oblicz podróże w wybranym zakresie dat.",
+          "journey_delete": "Usuń podróże. Przejazdy pozostaną zachowane.",
+          "init": "Wróć do przeglądu Sunrise Ford Triplog."
+        }
+      },
+      "journey_update": {
+        "title": "Aktualizuj podróże",
+        "description": "Tworzy tylko brakujące podróże w opcjonalnym zakresie dat.",
+        "data": {
+          "start_date": "Data początkowa",
+          "end_date": "Data końcowa"
+        }
+      },
+      "journey_rebuild": {
+        "title": "Przelicz podróże ponownie",
+        "description": "Usuwa istniejące podróże w podanym okresie i oblicza je ponownie.",
+        "data": {
+          "start_date": "Data początkowa",
+          "end_date": "Data końcowa",
+          "confirm": "Potwierdź działanie"
+        }
+      },
+      "journey_delete": {
+        "title": "Usuń podróże",
+        "description": "Usuwa podróże. Przejazdy pozostają zachowane.",
+        "data": {
+          "start_date": "Data początkowa",
+          "end_date": "Data końcowa",
+          "confirm": "Potwierdź działanie"
+        }
+      },
+      "journey_result": {
+        "title": "Operacja na podróżach zakończona",
+        "description": "Tryb: {mode}\n\nPrzejazdy: {source_trips} · Przetworzono: {processed_records}\n\nUtworzono podróży: {journeys_created} · Usunięto podróży: {journeys_deleted}\n\nPominięte pliki źródłowe: {source_files_skipped}\n\nZakres dat: {start_date}–{end_date}\n\nDotknięte dni: {affected_dates}"
+      },
+      "route_management": {
+        "title": "Konserwacja tras",
+        "description": "Ponownie oblicz geometrię zapisanych tras przy użyciu aktualnie skonfigurowanej usługi OSRM. Surowe punkty GPS nigdy nie są zmieniane.",
+        "menu_options": {
+          "route_rebuild_last": "Przelicz ostatnią trasę",
+          "route_rebuild_raw": "Przelicz surowe trasy",
+          "route_rebuild_all": "Przelicz wszystkie trasy",
+          "init": "Wróć do menu głównego"
+        },
+        "menu_option_descriptions": {
+          "route_rebuild_last": "Ponownie uruchom dopasowanie OSRM tylko dla ostatniej zakończonej trasy.",
+          "route_rebuild_raw": "Ponownie uruchom OSRM dla tras bez użytecznej geometrii OSRM.",
+          "route_rebuild_all": "Ponownie uruchom OSRM dla wszystkich zakończonych zapisanych tras.",
+          "init": "Wróć do przeglądu Sunrise Ford Triplog."
+        }
+      },
+      "route_rebuild_last": {
+        "title": "Przelicz ostatnią trasę",
+        "description": "Ponownie dopasuj ostatnią zakończoną trasę przez OSRM. Zapisane surowe punkty GPS pozostaną bez zmian.",
+        "data": {
+          "confirm": "Potwierdź działanie"
+        }
+      },
+      "route_rebuild_raw": {
+        "title": "Przelicz surowe trasy",
+        "description": "Ponownie dopasuj przez OSRM wszystkie zakończone trasy bez użytecznej geometrii OSRM. Surowe punkty GPS pozostaną bez zmian.",
+        "data": {
+          "confirm": "Potwierdź działanie"
+        }
+      },
+      "route_rebuild_all": {
+        "title": "Przelicz wszystkie trasy",
+        "description": "Ponownie dopasuj przez OSRM wszystkie zakończone trasy. Istniejąca geometria OSRM jest zastępowana tylko po udanym nowym dopasowaniu; surowe punkty GPS pozostają bez zmian.",
+        "data": {
+          "confirm": "Potwierdź działanie"
+        }
+      },
+      "route_rebuild_result": {
+        "title": "Konserwacja tras zakończona",
+        "description": "Tryb: {mode}\n\nZapisane trasy: {routes_total} · Wybrane: {routes_selected} · Przetworzone: {routes_processed}\n\nZapisane dopasowania OSRM: {routes_matched} · Nieudane: {routes_failed} · Pominięte: {routes_skipped}\n\nOstatnia trasa: {last_trip_id}"
+      },
+      "receipt_management": {
+        "title": "Paragony i OCR",
+        "description": "Zarządzaj paragonami dla postojów.",
+        "menu_options": {
+          "receipt_import_type": "Dodaj paragon",
+          "receipt_list": "Wyświetl paragony",
+          "receipt_delete": "Usuń paragon",
+          "receipt_ocr": "Uruchom OCR",
+          "ocr_settings": "Połączenie OCR"
+        },
+        "menu_option_descriptions": {
+          "receipt_import_type": "Prześlij plik PDF lub obraz i przypisz go do postoju.",
+          "receipt_list": "Wyświetl zapisane paragony wraz z przypisaniem i informacjami o pliku.",
+          "receipt_delete": "Trwale usuń plik paragonu i jego metadane.",
+          "ocr_settings": "Skonfiguruj opcjonalną lokalną usługę OCR i sprawdź połączenie.",
+          "receipt_ocr": "Wyślij zapisany paragon do skonfigurowanej usługi OCR."
+        }
+      },
+      "receipt_import": {
+        "title": "Dodaj paragon",
+        "description": "Prześlij plik PDF lub obraz i przypisz go do wybranego elementu.",
+        "data": {
+          "target": "Postój",
+          "receipt_file": "Plik paragonu",
+          "note": "Notatka"
+        }
+      },
+      "receipt_delete": {
+        "title": "Usuń paragon",
+        "description": "Wybrany plik paragonu i jego metadane zostaną trwale usunięte.",
+        "data": {
+          "receipt_selection": "Paragon"
+        }
+      },
+      "receipt_result": {
+        "title": "Paragon zaktualizowany",
+        "description": "**Plik:** {filename}\n**Przypisanie:** {target_id}\n**Status:** {status}"
+      },
+      "receipt_list": {
+        "title": "Zapisane paragony",
+        "description": "Zapisano {receipt_count} paragonów. Wybierz paragon. Wewnętrzna nazwa pliku jest widoczna tylko w widoku szczegółowym.",
+        "data": {
+          "receipt_selection": "Paragon"
+        }
+      },
+      "pause_management": {
+        "title": "Zarządzaj postojami",
+        "description": "Wybierz działanie dla rozpoznanych postojów.",
+        "menu_options": {
+          "pause_selection": "Wybierz postój",
+          "init": "Wróć do menu głównego"
+        },
+        "menu_option_descriptions": {
+          "pause_selection": "Wybierz automatycznie rozpoznany postój i dodaj tytuł, kategorię, miejsce, notatkę lub koszty.",
+          "init": "Wróć do przeglądu Sunrise Ford Triplog."
+        }
+      },
+      "pause_edit": {
+        "title": "Edytuj postój",
+        "description": "**Podróż:** {journey_id}\n\n**Postój:** {pause_id}\n**Aktualny tytuł:** {current_title}",
+        "data": {
+          "category": "Kategoria",
+          "title": "Tytuł",
+          "note": "Notatka",
+          "location": "Lokalizacja",
+          "cost_total": "Koszt",
+          "currency": "Waluta",
+          "action": "Działanie"
+        },
+        "data_description": {
+          "category": "Na przykład jedzenie, zakupy, wypoczynek, praca, parkowanie, nocleg lub inne.",
+          "action": "Zapisz zmiany albo usuń wszystkie ręcznie uzupełnione dane tego postoju."
+        }
+      },
+      "pause_result": {
+        "title": "Postój zaktualizowany",
+        "description": "Działanie **{action}** zakończono dla postoju **{pause_id}** w podróży **{journey_id}**."
+      },
+      "receipt_ocr": {
+        "title": "Analizuj paragon za pomocą OCR",
+        "description": "Wybierz zapisany paragon. Status na początku każdego wiersza pokazuje, czy paragon został już odczytany. OCR można uruchomić ponownie.",
+        "data": {
+          "receipt_ocr_selection": "Paragon"
+        }
+      },
+      "receipt_ocr_result": {
+        "title": "OCR zakończony",
+        "description": "**Dokument:** {document}\n\n**Silnik:** {engine}\n**Wersja usługi:** {service_version}\n**Czas przetwarzania:** {elapsed}\n**Średnia pewność:** {confidence}\n**Strona PDF:** {page}\n**Rozpoznane znaki:** {character_count}\n\n## Rozpoznany tekst\n\n{raw_text}"
+      },
+      "receipt_detail": {
+        "title": "Szczegóły paragonu",
+        "description": "**Typ:** {type}\n\n**Data:** {date}\n**Nazwa:** {title}\n**Lokalizacja:** {location}\n\n**Koszt:** {cost}\n\n**Plik:** {document_type} ({size})\n**Analiza OCR:** {ocr_status}\n\n**Wskazówka:** Po wybraniu „Otwórz paragon w przeglądarce” Home Assistant wyświetli osobne okno. Wybierz tam „Otwórz witrynę”, aby wyświetlić dokument.",
+        "data": {
+          "receipt_detail_action": "Działanie"
+        }
+      },
+      "receipt_open": {
+        "title": "Otwórz paragon",
+        "description": "Wybierz „Otwórz witrynę”, aby wyświetlić wybrany paragon w nowym oknie lub karcie przeglądarki."
+      },
+      "ocr_settings": {
+        "title": "Połączenie OCR",
+        "description": "Sunrise Ford Triplog może opcjonalnie analizować paragony za pomocą zewnętrznej lokalnej usługi OCR. Pozostałe funkcje są dostępne bez aktywnego połączenia OCR.\n\nPodczas zapisywania połączenie jest sprawdzane przez punkt końcowy `/health`.",
+        "data": {
+          "ocr_enabled": "Włącz OCR",
+          "ocr_url": "Adres URL usługi OCR",
+          "ocr_api_key": "Klucz API",
+          "ocr_timeout": "Limit czasu"
+        },
+        "data_description": {
+          "ocr_enabled": "Włącza połączenie z zewnętrzną usługą OCR.",
+          "ocr_url": "Na przykład http://192.168.1.20:9080",
+          "ocr_api_key": "Musi odpowiadać wartości OCR_API_KEY kontenera.",
+          "ocr_timeout": "Maksymalny czas oczekiwania na test połączenia i późniejsze żądania OCR."
+        }
+      },
+      "ocr_connection_result": {
+        "title": "Połączenie OCR zapisane",
+        "description": "**Status:** Połączenie pomyślne\n\n**Usługa:** {service}\n**Wersja:** {version}\n**Silnik:** {engine}\n**Adres:** {url}\n**Maksymalny rozmiar pliku:** {max_file_mb} MB\n**Przetwarzanie PDF:** {pdf_mode}"
+      },
+      "pause_selection": {
+        "title": "Wybierz postój",
+        "description": "Wybierz jeden z {pause_count} automatycznie rozpoznanych postojów.",
+        "data": {
+          "pause_selection": "Postój"
+        },
+        "data_description": {
+          "pause_selection": "Lista pokazuje datę, przedział czasu, czas trwania i lokalizację. Wybierz „← Wróć”, aby wrócić do menu postojów."
+        }
+      },
+      "route_tracker_settings": {
+        "title": "Rejestrator trasy",
+        "description": "Włącz oddzielne rejestrowanie trasy i wybierz źródło pozycji. To ustawienie nie zastępuje istniejącego trackera pojazdu Sunrise Ford Triplog.",
+        "data": {
+          "route_tracker_enabled": "Włącz rejestrator trasy",
+          "route_source_type": "Źródło pozycji"
+        },
+        "data_description": {
+          "route_tracker_enabled": "Rejestruje punkty GPS podczas jazdy przy użyciu oddzielnego źródła pozycji.",
+          "route_source_type": "Wybierz integrację, z której rejestrator trasy pobiera współrzędne GPS."
+        }
+      },
+      "route_tracker_source": {
+        "title": "Źródło pozycji rejestratora trasy",
+        "description": "Skonfiguruj encje dla wybranego źródła pozycji: {source_type}.",
+        "data": {
+          "route_device_tracker_entity": "Primary GPS tracker",
+          "route_secondary_device_tracker_entity": "Secondary GPS tracker",
+          "route_latitude_entity": "Sensor szerokości geograficznej",
+          "route_longitude_entity": "Sensor długości geograficznej",
+          "route_geocoded_entity": "Czujnik geokodowanej lokalizacji"
+        },
+        "data_description": {
+          "route_latitude_entity": "Sensor podający aktualną szerokość geograficzną.",
+          "route_longitude_entity": "Sensor podający aktualną długość geograficzną.",
+          "route_geocoded_entity": "Czujnik geokodowanej lokalizacji aplikacji Home Assistant Companion z atrybutem „location”."
+        }
+      },
+      "general_settings": {
+        "title": "Ustawienia ogólne",
+        "description": "Skonfiguruj ogólne ustawienia Sunrise Ford Triplog.",
+        "data": {
+          "default_currency": "Waluta domyślna",
+          "smart_trip": "Włącz Smart Trip",
+          "smart_trip_timeout": "Limit czasu Smart Trip (sekundy)",
+          "journey_home_zone": "Baza podróży",
+          "journey_home_timeout_minutes": "Minimalny pobyt w bazie podróży",
+          "journey_max_gap_hours": "Maksymalna przerwa między podróżami",
+          "storage_read_backend": "Backend odczytu danych"
+        },
+        "data_description": {
+          "smart_trip": "Krótkie postoje są automatycznie łączone w jeden przejazd.",
+          "smart_trip_timeout": "Zalecane: 300 sekund (5 minut). Minimum: 30 sekund.",
+          "journey_home_zone": "Strefa, której osiągnięcie może zakończyć podróż.",
+          "journey_home_timeout_minutes": "Podróż kończy się dopiero po pozostaniu pojazdu w bazie podróży przez co najmniej ten czas. Wartość 0 kończy podróż natychmiast.",
+          "journey_max_gap_hours": "Maksymalny czas między dwoma przejazdami przed rozpoczęciem nowej podróży. Wartość awaryjna, gdy nie można użyć bazy podróży.",
+          "storage_read_backend": "Wybierz backend używany do odczytu zapisanych danych Sunrise Ford Triplog. JSON jest ustawieniem domyślnym. SQLite jest obecnie przygotowany do walidacji w fazie 2."
+        }
+      },
+      "osrm_settings": {
+        "title": "Wygładzanie trasy OSRM",
+        "description": "Sunrise Ford Triplog może opcjonalnie dopasowywać zarejestrowane trasy GPS do sieci dróg OpenStreetMap za pomocą zewnętrznej lokalnej usługi OSRM. Bez aktywnego połączenia OSRM istniejąca surowa trasa pozostaje w pełni dostępna.\n\nPodczas zapisywania połączenie jest testowane. Domyślnie używany jest promień dopasowania 15 metrów.",
+        "data": {
+          "osrm_enabled": "Włącz OSRM",
+          "osrm_url": "Adres URL usługi OSRM",
+          "osrm_match_radius": "Promień dopasowania"
+        },
+        "data_description": {
+          "osrm_enabled": "Włącza opcjonalne lokalne wygładzanie trasy za pomocą OSRM.",
+          "osrm_url": "Na przykład http://192.168.1.20:5005",
+          "osrm_match_radius": "Promień wyszukiwania dla każdego punktu GPS. Zalecane i domyślne: 15 m."
+        }
+      },
+      "osrm_connection_result": {
+        "title": "Połączenie OSRM zapisane",
+        "description": "**Status:** {status}\n\n**Adres:** {url}\n**Promień dopasowania:** {radius} m\n**Droga testowa:** {road}\n**Odległość od punktu testowego:** {distance} m"
+      },
+      "vehicle_sensors": {
+        "title": "Czujniki pojazdu",
+        "description": "Wybierz encje Home Assistant, których Sunrise Ford Triplog ma używać jako źródeł danych pojazdu. Pola wymagane muszą być skonfigurowane; opcjonalne czujniki mogą pozostać puste.",
+        "data": {
+          "ignition": "Zapłon",
+          "odometer": "Przebieg",
+          "tracker": "Lokalizator pojazdu"
+        },
+        "data_description": {
+          "ignition": "Czujnik podający stan zapłonu lub jazdy.",
+          "odometer": "Czujnik podający aktualny przebieg pojazdu.",
+          "tracker": "Lokalizator podający szerokość i długość geograficzną pojazdu."
+        }
+      },
+      "export": {
+        "title": "Eksport danych",
+        "description": "Wybierz dane, które chcesz wyeksportować.",
+        "menu_options": {
+          "export_trips": "Eksportuj przejazdy do CSV",
+          "export_journeys": "Eksportuj podróże do CSV",
+          "init": "Wróć do menu głównego",
+          "export_driving_monthly": "Eksportuj miesięczne statystyki jazdy jako CSV",
+          "export_routes": "Eksportuj trasy GPS"
+        },
+        "menu_option_descriptions": {
+          "export_trips": "Eksportuj zapisane przejazdy do pliku CSV, opcjonalnie ograniczając zakres dat.",
+          "export_journeys": "Eksportuj zapisane podróże do pliku CSV, opcjonalnie ograniczając zakres dat.",
+          "init": "Wróć do przeglądu Sunrise Ford Triplog.",
+          "export_driving_monthly": "Eksportuj pełną historię jazdy zagregowaną według miesięcy kalendarzowych jako plik CSV.",
+          "export_routes": "Eksport tras GPS do GPX lub GeoJSON"
+        }
+      },
+      "export_trips": {
+        "title": "Eksport przejazdów",
+        "description": "Eksportuje zapisane przejazdy do pliku CSV. Data początkowa i końcowa są opcjonalne; bez zakresu dat zostaną wyeksportowane wszystkie zapisane przejazdy.",
+        "data": {
+          "start_date": "Data początkowa",
+          "end_date": "Data końcowa"
+        }
+      },
+      "export_journeys": {
+        "title": "Eksport podróży",
+        "description": "Eksportuje zapisane podróże do pliku CSV. Data początkowa i końcowa są opcjonalne; bez zakresu dat zostaną wyeksportowane wszystkie zapisane podróże.",
+        "data": {
+          "start_date": "Data początkowa",
+          "end_date": "Data końcowa"
+        }
+      },
+      "export_result": {
+        "title": "Eksport zakończony",
+        "description": "**Wyeksportowane rekordy:** {record_count}\n\n**Plik:** `{filename}`\n\n**Zakres dat:** {period}\n\nPlik CSV można pobrać bezpośrednio.",
+        "menu_options": {
+          "export_download": "Pobierz CSV",
+          "export": "Wróć do eksportu"
+        },
+        "menu_option_descriptions": {
+          "export_download": "Pobierz utworzony plik CSV na to urządzenie.",
+          "export": "Wróć do wyboru eksportu."
+        }
+      },
+      "export_download": {
+        "title": "Pobierz CSV",
+        "description": "Wybierz „Otwórz witrynę”, aby pobrać plik CSV. Link do pobrania jest ważny przez 10 minut."
+      },
+      "pause_detail": {
+        "title": "Przerwa",
+        "description": "{date} · {start_time} · {location}\n\nTytuł: {title}\n\nParagony: {receipt_count}",
+        "menu_options": {
+          "pause_edit": "Edytuj przerwę",
+          "pause_receipts": "Paragony",
+          "pause_selection": "Wróć do przerw",
+          "pause_save_place": "Zapisz jako własne miejsce"
+        },
+        "menu_option_descriptions": {
+          "pause_edit": "Edytuj kategorię, tytuł, notatkę, lokalizację i koszty.",
+          "pause_receipts": "Wyświetl paragony lub przypisz nowy paragon bezpośrednio do tej przerwy.",
+          "pause_selection": "Wróć do listy wykrytych przerw.",
+          "pause_save_place": "Przejmij współrzędne bezpośrednio z tej przerwy i zapisz je jako miejsce do ponownego użycia."
+        }
+      },
+      "pause_receipts": {
+        "title": "Paragony",
+        "description": "Zapisane paragony: {receipt_count}\n\n{receipt_summary}",
+        "menu_options": {
+          "pause_receipt_upload": "Dodaj paragon",
+          "pause_receipt_list": "Paragony",
+          "pause_detail": "Wróć do przerwy"
+        },
+        "menu_option_descriptions": {
+          "pause_receipt_upload": "Przypisz plik PDF lub obraz bezpośrednio do tej przerwy.",
+          "pause_receipt_list": "Wyświetl paragony przypisane do tej przerwy.",
+          "pause_detail": "Wróć do przeglądu przerwy."
+        }
+      },
+      "pause_receipt_upload": {
+        "title": "Dodaj paragon do przerwy",
+        "description": "**Przerwa:** {date} · {location}\n**Identyfikator przerwy:** {pause_id}\n\nParagon zostanie przypisany bezpośrednio do tej przerwy.",
+        "data": {
+          "receipt_file": "Plik paragonu",
+          "note": "Notatka"
+        },
+        "data_description": {
+          "note": "Opcjonalna notatka do paragonu."
+        }
+      },
+      "pause_receipt_list": {
+        "title": "Paragony tej przerwy",
+        "description": "Powiązane paragony: {receipt_count}",
+        "data": {
+          "receipt_selection": "Paragon"
+        }
+      },
+      "pause_receipt_detail": {
+        "title": "Szczegóły paragonu",
+        "description": "**Typ:** {type}\n\n**Data:** {date}\n**Nazwa:** {title}\n**Lokalizacja:** {location}\n**Koszty:** {cost}\n\n**Plik:** {document_type} ({size})\n\n**Uwaga:** Po wybraniu „Otwórz paragon w przeglądarce” Home Assistant wyświetli osobne okno. Wybierz tam „Otwórz witrynę”, aby wyświetlić dokument.",
+        "data": {
+          "receipt_detail_action": "Akcja"
+        }
+      },
+      "pause_receipt_delete": {
+        "title": "Usunąć paragon?",
+        "description": "**Data:** {date}\n**Nazwa:** {title}\n**Plik:** {filename}\n\nPlik paragonu zostanie trwale usunięty.",
+        "data": {
+          "confirm": "Trwale usuń paragon"
+        }
+      },
+      "export_driving_monthly": {
+        "title": "Eksport miesięcznych statystyk jazdy",
+        "description": "Eksportuje pełną historię jazdy z jednym wierszem na miesiąc kalendarzowy, w tym dystans, przejazdy, podróże i czas jazdy."
+      },
+      "user_places": {
+        "title": "Custom places",
+        "description": "Manage places that automatically enrich pauses with category, location and description.",
+        "menu_options": {
+          "user_place_new": "Add place",
+          "user_place_selection": "Select place",
+          "init": "Back to main menu"
+        },
+        "menu_option_descriptions": {
+          "user_place_new": "Create a place with coordinates and detection radius.",
+          "user_place_selection": "Open, edit or delete a stored place.",
+          "init": "Return to the Sunrise Ford Triplog overview."
+        }
+      },
+      "user_place_selection": {
+        "title": "Select place",
+        "description": "{place_count} custom places stored.",
+        "data": {
+          "user_place_selection": "Place"
+        }
+      },
+      "user_place_edit": {
+        "title": "Add or edit place",
+        "description": "When a pause is inside the configured radius, Sunrise Ford Triplog enriches it automatically. Manual pause edits still take precedence.",
+        "data": {
+          "name": "Place / name",
+          "category": "Category",
+          "description": "Description",
+          "latitude": "Latitude",
+          "longitude": "Longitude",
+          "radius_m": "Detection radius (m)",
+          "icon": "Icon (optional)",
+          "action": "Action"
+        }
+      },
+      "pause_save_place": {
+        "title": "Zapisz przerwę jako miejsce",
+        "description": "Współrzędne są pobierane automatycznie z przerwy: {latitude}, {longitude}.\n\nBieżące miejsce: {location}",
+        "data": {
+          "name": "Miejsce / nazwa",
+          "category": "Kategoria",
+          "description": "Opis",
+          "radius_m": "Promień wykrywania (m)",
+          "icon": "Ikona (opcjonalnie)"
+        }
+      },
+      "vehicle_settings": {
+        "title": "Pojazd",
+        "description": "Wewnętrzny identyfikator pojazdu: {vehicle_id}\nVIN: {vin}\nŹródło: {source}\nWykryta nazwa: {detected_name}",
+        "data": {
+          "vehicle_name": "Nazwa pojazdu"
+        },
+        "data_description": {
+          "vehicle_name": "Nazwa wyświetlana używana przez Sunrise Ford Triplog dla tego pojazdu."
+        }
+      },
+      "vehicle_context": {
+        "title": "Wybierz pojazd",
+        "description": "Aktualny pojazd: {vehicle_name} (ID {vehicle_id})\n\nWybierz pojazd używany przez Sunrise Ford Triplog dla kolejnych działań ręcznych.",
+        "data": {
+          "vehicle_context": "Pojazd"
+        },
+        "data_description": {
+          "vehicle_context": "Ten wybór dotyczy ustawień pojazdu, podróży, tras, postojów i eksportu."
+        }
+      },
+      "financing_add": {
+        "title": "Dodaj finansowanie",
+        "description": "Wprowadź dane ręcznie lub prześlij umowę/dokument.",
+        "menu_options": {
+          "financing_add_leasing": "Wprowadź ręcznie",
+          "financing_upload": "Prześlij umowę / dokument",
+          "financing_management": "Wstecz"
+        }
+      },
+      "financing_upload": {
+        "title": "Prześlij umowę finansowania",
+        "description": "Prześlij PDF lub obraz. {ocr_status} Przed zapisaniem wszystkie wartości można sprawdzić.",
+        "data": {
+          "financing_file": "Umowa / dokument"
+        }
+      },
+      "insurance_management": {
+        "title": "Ubezpieczenie",
+        "description": "Pojazd: {vehicle_name}.",
+        "menu_options": {
+          "insurance_add": "Dodaj ubezpieczenie",
+          "insurance_edit": "Edytuj ubezpieczenie",
+          "insurance_delete": "Usuń ubezpieczenie",
+          "init": "Powrót",
+          "insurance_document_upload": "Odczytaj polisę/fakturę",
+          "costs_management": "Powrót do kosztów"
+        }
+      },
+      "insurance_add": {
+        "title": "Dodaj ubezpieczenie",
+        "description": "Dodaj okres ubezpieczenia."
+      },
+      "insurance_edit": {
+        "title": "Edytuj ubezpieczenie",
+        "data": {
+          "insurance_id": "Ubezpieczenie"
+        },
+        "description": "Wybierz okres ubezpieczenia."
+      },
+      "insurance_delete": {
+        "title": "Usuń ubezpieczenie",
+        "data": {
+          "insurance_id": "Ubezpieczenie"
+        },
+        "description": "Wybierz i usuń okres ubezpieczenia."
+      },
+      "insurance_form": {
+        "title": "Ubezpieczenie",
+        "data": {
+          "provider": "Ubezpieczyciel",
+          "policy_number": "Numer polisy",
+          "valid_from": "Ważne od",
+          "valid_to": "Ważne do",
+          "period_premium": "Składka za okres",
+          "currency": "Waluta",
+          "payment_frequency": "Częstotliwość płatności",
+          "payment_amount": "Kwota płatności",
+          "first_payment_date": "Pierwsza płatność",
+          "notes": "Notatka",
+          "insurance_id": "Ubezpieczenie"
+        },
+        "description": "Roczna składka stanowi podstawę TCO. Częstotliwość płatności i kwota każdej płatności odzwierciedlają rzeczywisty przepływ środków."
+      },
+      "insurance_document_upload": {
+        "title": "Import dokumentu ubezpieczenia",
+        "description": "Prześlij polisę lub rachunek składki. Tekst PDF jest odczytywany bezpośrednio, a skany przez OCR. Rozpoznane dane są wstępnie uzupełniane.",
+        "data": {
+          "insurance_file": "Plik",
+          "document_type": "Typ dokumentu"
+        }
+      },
+      "tax_management": {
+        "title": "Road tax",
+        "description": "Vehicle: {vehicle_name}. Manage annual road-tax TCO bases.",
+        "menu_options": {
+          "tax_add": "Add road tax",
+          "tax_edit": "Edit road tax",
+          "tax_delete": "Delete road tax",
+          "init": "Back to main menu",
+          "costs_management": "Powrót do kosztów"
+        }
+      },
+      "tax_add": {
+        "title": "Add road tax",
+        "description": "Enter annual road tax for a validity period."
+      },
+      "tax_edit": {
+        "title": "Edit road tax",
+        "description": "Select a tax period."
+      },
+      "tax_delete": {
+        "title": "Delete road tax",
+        "description": "Select and delete a tax period."
+      },
+      "tax_form": {
+        "title": "Podatek drogowy",
+        "description": "Roczny podatek stanowi podstawę TCO i jest dzielony przez 12 dla miesięcznych kosztów stałych.",
+        "data": {
+          "valid_from": "Ważne od (RRRR-MM-DD)",
+          "valid_to": "Ważne do (RRRR-MM-DD)",
+          "annual_tax": "Roczny podatek / podstawa TCO",
+          "currency": "Waluta",
+          "authority": "Urząd / kanton",
+          "notes": "Notatka",
+          "tax_id": "Okres podatkowy"
+        }
+      },
+      "financing_management": {
+        "title": "Finansowanie pojazdu",
+        "description": "Pojazd: {vehicle_name}. Zarządzaj finansowaniem. Rzeczywiste płatności i TCO są obliczane oddzielnie.",
+        "menu_options": {
+          "financing_edit": "Edytuj umowę",
+          "financing_delete": "Usuń umowę",
+          "init": "Powrót do menu głównego",
+          "financing_add": "Dodaj finansowanie",
+          "financing_documents": "Zarządzaj dokumentami",
+          "costs_management": "Powrót do kosztów"
+        }
+      },
+      "financing_add_leasing": {
+        "title": "Dodaj umowę leasingową",
+        "description": "Rzeczywiste płatności są rejestrowane zgodnie z umową; dla TCO łączna kwota jest równomiernie rozłożona na okres umowy.",
+        "data": {
+          "provider": "Leasingodawca",
+          "contract_number": "Numer umowy",
+          "start_date": "Początek umowy",
+          "end_date": "Koniec umowy (automatycznie)",
+          "duration_months": "Okres w miesiącach",
+          "purchase_price": "Cena zakupu za gotówkę",
+          "first_payment": "Pierwsza rata leasingowa / wpłata specjalna",
+          "regular_payment": "Regularna rata leasingowa",
+          "number_of_payments": "Liczba rat leasingowych",
+          "residual_value": "Wartość końcowa",
+          "interest_rate": "Oprocentowanie nominalne w %",
+          "annual_mileage": "Roczny przebieg km",
+          "excess_km_rate": "Stawka za nadprzebieg",
+          "currency": "Waluta",
+          "notes": "Uwagi",
+          "financing_id": "Umowa"
+        },
+        "data_description": {
+          "first_payment": "Rzeczywiście należna pierwsza rata, np. CHF 5’000.",
+          "regular_payment": "Regularna rata od drugiej płatności.",
+          "residual_value": "Jest wyświetlana, ale nie jest automatycznie wliczana do kosztów TCO.",
+          "end_date": "Jest obliczany z daty rozpoczęcia i okresu umowy oraz ustawiany automatycznie przy zapisie."
+        }
+      },
+      "financing_edit_leasing": {
+        "title": "Edytuj umowę leasingową",
+        "description": "Rzeczywiste płatności są rejestrowane zgodnie z umową; dla TCO łączna kwota jest równomiernie rozłożona na okres umowy.",
+        "data": {
+          "provider": "Leasingodawca",
+          "contract_number": "Numer umowy",
+          "start_date": "Początek umowy",
+          "end_date": "Koniec umowy (automatycznie)",
+          "duration_months": "Okres w miesiącach",
+          "purchase_price": "Cena zakupu za gotówkę",
+          "first_payment": "Pierwsza rata leasingowa / wpłata specjalna",
+          "regular_payment": "Regularna rata leasingowa",
+          "number_of_payments": "Liczba rat leasingowych",
+          "residual_value": "Wartość końcowa",
+          "interest_rate": "Oprocentowanie nominalne w %",
+          "annual_mileage": "Roczny przebieg km",
+          "excess_km_rate": "Stawka za nadprzebieg",
+          "currency": "Waluta",
+          "notes": "Uwagi",
+          "financing_id": "Umowa"
+        },
+        "data_description": {
+          "first_payment": "Rzeczywiście należna pierwsza rata, np. CHF 5’000.",
+          "regular_payment": "Regularna rata od drugiej płatności.",
+          "residual_value": "Jest wyświetlana, ale nie jest automatycznie wliczana do kosztów TCO.",
+          "end_date": "Jest obliczany z daty rozpoczęcia i okresu umowy oraz ustawiany automatycznie przy zapisie."
+        }
+      },
+      "financing_edit": {
+        "title": "Wybierz umowę",
+        "data": {
+          "financing_id": "Umowa"
+        }
+      },
+      "financing_delete": {
+        "title": "Usuń umowę",
+        "description": "Wybierz umowę do usunięcia.",
+        "data": {
+          "financing_id": "Umowa"
+        }
+      },
+      "financing_documents": {
+        "title": "Dokumenty finansowania",
+        "description": "Wybierz finansowanie, do którego mają zostać dołączone dodatkowe dokumenty.",
+        "data": {
+          "financing_id": "Umowa"
+        }
+      },
+      "financing_documents_menu": {
+        "title": "Zarządzaj dokumentami",
+        "description": "Dodatkowe dokumenty: {document_count}. Dokumenty te nie zmieniają wartości umowy.",
+        "menu_options": {
+          "financing_document_add": "Dodaj dokument",
+          "financing_document_delete": "Usuń dokument",
+          "financing_management": "Powrót do finansowania",
+          "financing_document_view": "Wyświetl dokument"
+        }
+      },
+      "financing_document_add": {
+        "title": "Dodaj dokument",
+        "description": "Dołącz PDF lub obraz do istniejącej umowy. Wartości umowy nie zostaną zmienione.",
+        "data": {
+          "financing_file": "Dokument",
+          "note": "Uwaga"
+        }
+      },
+      "financing_document_delete": {
+        "title": "Usuń dokument",
+        "description": "Wybierz dodatkowy dokument. Oryginalna umowa główna pozostanie zachowana.",
+        "data": {
+          "document_id": "Dokument"
+        }
+      },
+      "financing_document_view": {
+        "title": "Wyświetl dokument",
+        "description": "Wybierz umowę główną lub dodatkowy dokument.",
+        "data": {
+          "document_ref": "Dokument"
+        }
+      },
+      "vehicle_data_management": {
+        "title": "Dane pojazdu",
+        "description": "Pojazd: {vehicle_name}\n\nZarządzaj dokumentem rejestracyjnym i innymi dokumentami pojazdu.",
+        "menu_options": {
+          "vehicle_registration_upload": "Prześlij dokument rejestracyjny",
+          "vehicle_registration_manual": "Edytuj dane pojazdu ręcznie",
+          "vehicle_warranty_management": "Zarządzaj gwarancjami",
+          "vehicle_document_view": "Wyświetl dokument",
+          "vehicle_document_add": "Dodaj kolejny dokument",
+          "vehicle_document_delete": "Usuń dokument",
+          "init": "Wstecz"
+        }
+      },
+      "vehicle_registration_upload": {
+        "title": "Prześlij dokument rejestracyjny",
+        "description": "Prześlij PDF lub obraz. Rozpoznane dane zostaną wyświetlone przed zapisaniem.",
+        "data": {
+          "vehicle_file": "Dokument rejestracyjny"
+        }
+      },
+      "vehicle_registration_manual": {
+        "title": "Dane pojazdu",
+        "description": "Sprawdź i zapisz rozpoznane lub istniejące dane.",
+        "data": {
+          "vin": "VIN / numer nadwozia",
+          "registration_number": "Numer rejestracyjny",
+          "make": "Marka",
+          "model": "Model",
+          "first_registration": "Pierwsza rejestracja",
+          "type_approval": "Homologacja typu",
+          "power_kw": "Moc kW",
+          "empty_weight_kg": "Masa własna kg",
+          "gross_weight_kg": "Masa całkowita kg"
+        }
+      },
+      "vehicle_document_add": {
+        "title": "Dodaj dokument pojazdu",
+        "description": "Dodaj dodatkowy dokument dotyczący pojazdu.",
+        "data": {
+          "vehicle_file": "Dokument",
+          "document_type": "Typ dokumentu",
+          "note": "Notatka"
+        }
+      },
+      "vehicle_document_view": {
+        "title": "Wyświetl dokument pojazdu",
+        "data": {
+          "document_ref": "Dokument"
+        }
+      },
+      "vehicle_document_delete": {
+        "title": "Usuń dokument pojazdu",
+        "description": "Główny dokument rejestracyjny nie jest tutaj usuwany.",
+        "data": {
+          "document_id": "Dokument"
+        }
+      },
+      "vehicle_warranty_management": {
+        "title": "Gwarancje",
+        "description": "Pojazd: {vehicle_name}\n\nZarządzaj gwarancją pojazdu. Dokumenty gwarancyjne korzystają z istniejącego magazynu dokumentów pojazdu.",
+        "menu_options": {
+          "vehicle_warranty_edit": "Okresy gwarancji i przebieg",
+          "vehicle_warranty_document_view": "Wyświetl dokument gwarancyjny",
+          "vehicle_warranty_document_add": "Dodaj dokument gwarancyjny",
+          "vehicle_data_management": "Wstecz"
+        }
+      },
+      "vehicle_warranty_edit": {
+        "title": "Dane gwarancji",
+        "description": "Początek jest automatycznie ustawiany na pierwszą rejestrację: {first_registration}. Data końcowa: {end_dates}. Limity kilometrów oznaczają maksymalny przebieg pojazdu.",
+        "data": {
+          "vehicle_years": "Gwarancja pojazdu – lata",
+          "vehicle_km": "Gwarancja pojazdu – km"
+        }
+      },
+      "vehicle_warranty_document_add": {
+        "title": "Dodaj dokument gwarancyjny",
+        "description": "Dokument zostanie również zapisany w Dane pojazdu → Dokumenty.",
+        "data": {
+          "vehicle_file": "Dokument",
+          "document_type": "Typ dokumentu",
+          "note": "Notatka"
+        }
+      },
+      "vehicle_warranty_document_view": {
+        "title": "Wyświetl dokument gwarancyjny",
+        "description": "Zapisane dokumenty gwarancyjne i warunki gwarancji.",
+        "data": {
+          "document_ref": "Dokument"
+        }
+      },
+      "maintenance_management": {
+        "title": "Serwis i naprawy",
+        "description": "{vehicle_name}",
+        "menu_options": {
+          "expense_add": "Dodaj koszt",
+          "expense_edit": "Edytuj koszt",
+          "expense_delete": "Usuń koszt",
+          "init": "Wstecz",
+          "costs_management": "Powrót do kosztów",
+          "expense_receipt_view": "Wyświetl rachunki",
+          "expense_receipt_delete": "Usuń rachunek"
+        }
+      },
+      "toll_management": {
+        "title": "Opłaty drogowe i winiety",
+        "description": "{vehicle_name}",
+        "menu_options": {
+          "expense_add": "Dodaj koszt",
+          "expense_edit": "Edytuj koszt",
+          "expense_delete": "Usuń koszt",
+          "init": "Wstecz",
+          "costs_management": "Powrót do kosztów",
+          "expense_receipt_view": "Wyświetl rachunki",
+          "expense_receipt_delete": "Usuń rachunek"
+        }
+      },
+      "other_cost_management": {
+        "title": "Inne koszty",
+        "description": "{vehicle_name}",
+        "menu_options": {
+          "expense_add": "Dodaj koszt",
+          "expense_edit": "Edytuj koszt",
+          "expense_delete": "Usuń koszt",
+          "init": "Wstecz",
+          "costs_management": "Powrót do kosztów",
+          "expense_receipt_view": "Wyświetl rachunki",
+          "expense_receipt_delete": "Usuń rachunek"
+        }
+      },
+      "expense_add": {
+        "title": "Dodaj koszt"
+      },
+      "expense_edit": {
+        "title": "Edytuj koszt",
+        "description": "Wybierz koszt do edycji (najnowsze najpierw).",
+        "data": {
+          "expense_selection": "Wybierz wpis"
+        }
+      },
+      "expense_delete": {
+        "title": "Usuń koszt",
+        "description": "Wybierz koszt do usunięcia (najnowsze najpierw).",
+        "data": {
+          "expense_selection": "Wybierz wpis"
+        }
+      },
+      "expense_form": {
+        "title": "Wprowadź koszt",
+        "data": {
+          "category": "Kategoria *",
+          "description": "Opis",
+          "amount": "Kwota *",
+          "currency": "Waluta *",
+          "expense_date": "Data płatności / księgowania",
+          "provider": "Dostawca / warsztat / urząd",
+          "country": "Kraj",
+          "odometer_km": "Przebieg (opcjonalnie)",
+          "valid_from": "Ważne od (opcjonalnie)",
+          "valid_to": "Ważne do (opcjonalnie)",
+          "notes": "Uwagi",
+          "receipt_file": "Faktura / dokument",
+          "expense_year": "Rok (jeśli data jest nieznana)"
+        }
+      },
+      "costs_management": {
+        "title": "Koszty",
+        "description": "Zarządzaj finansowaniem, ubezpieczeniem, podatkami i innymi kosztami pojazdu.",
+        "menu_options": {
+          "financing_management": "Finansowanie pojazdu",
+          "insurance_management": "Ubezpieczenie",
+          "tax_management": "Podatek drogowy",
+          "maintenance_management": "Serwis i naprawy",
+          "toll_management": "Opłaty drogowe i winiety",
+          "other_cost_management": "Inne koszty",
+          "init": "Wstecz"
+        },
+        "menu_option_descriptions": {
+          "financing_management": "Zarządzaj leasingiem, finansowaniem i zakupem pojazdu.",
+          "insurance_management": "Zarządzaj polisami ubezpieczeniowymi pojazdu i rocznymi składkami TCO.",
+          "tax_management": "Zarządzaj rocznym podatkiem od pojazdu i opłatami pojazdowymi.",
+          "maintenance_management": "Zarządzaj kosztami serwisu, napraw, opon i innymi kosztami warsztatowymi wraz z fakturami.",
+          "toll_management": "Zarządzaj opłatami drogowymi i winietami z opcjonalnym okresem ważności i dokumentem.",
+          "other_cost_management": "Zarządzaj dowodem rejestracyjnym, tablicami, zmianami administracyjnymi i innymi jednorazowymi kosztami pojazdu."
+        }
+      },
+      "expense_receipt_view": {
+        "title": "Wyświetl rachunki",
+        "description": "Wybierz rachunek do otwarcia.",
+        "data": {
+          "document_id": "Rachunek"
+        }
+      },
+      "expense_receipt_delete": {
+        "title": "Usuń rachunek",
+        "description": "Wybierz rachunek do usunięcia.",
+        "data": {
+          "document_id": "Rachunek"
+        }
+      },
+      "export_routes": {
+        "title": "Eksport tras GPS",
+        "description": "Najpierw wybierz przejazd, podróż lub dzień.",
+        "data": {
+          "scope": "Scope"
+        }
+      },
+      "export_routes_select": {
+        "title": "Wybierz zapisane trasy",
+        "description": "Wyświetlane są tylko pozycje z zapisanymi trasami GPS.",
+        "data": {
+          "identifier": "Dostępna trasa / podróż / dzień",
+          "format": "Format",
+          "geometry": "GPS / OSRM"
+        }
+      }
+    },
+    "error": {
+      "journey_operation_failed": "Nie udało się wykonać działania na podróżach.",
+      "journey_confirmation_required": "Działanie wymaga potwierdzenia.",
+      "receipt_target_load_failed": "Nie udało się wczytać elementów do przypisania.",
+      "receipt_no_targets": "Brak odpowiednich postojów.",
+      "receipt_import_failed": "Nie udało się zaimportować paragonu. Użyj pliku PDF, JPG, PNG lub WEBP o rozmiarze do 20 MB.",
+      "receipt_load_failed": "Nie udało się wczytać paragonów.",
+      "receipt_none_available": "Nie zapisano żadnych paragonów.",
+      "receipt_delete_failed": "Nie udało się usunąć paragonu.",
+      "receipt_not_found": "Paragon już nie istnieje.",
+      "pause_load_failed": "Nie udało się wczytać postojów.",
+      "pause_none_available": "Brak postojów możliwych do edycji.",
+      "pause_invalid_selection": "Wybrany postój jest nieprawidłowy.",
+      "pause_journey_not_found": "Nie znaleziono powiązanej podróży.",
+      "pause_save_failed": "Nie udało się zapisać postoju.",
+      "receipt_ocr_failed": "Nie udało się przeanalizować paragonu. Sprawdź dzienniki Home Assistant i kontenera OCR.",
+      "ocr_invalid_url": "Adres OCR jest nieprawidłowy. Użyj pełnego adresu HTTP lub HTTPS.",
+      "ocr_authentication_failed": "Usługa OCR odrzuciła klucz API.",
+      "ocr_connection_failed": "Usługa OCR jest niedostępna. Sprawdź adres, port, kontener i sieć.",
+      "ocr_invalid_response": "Usługa OCR nie zwróciła prawidłowej odpowiedzi stanu.",
+      "ocr_not_configured": "OCR nie jest włączony lub skonfigurowany.",
+      "receipt_ocr_response_failed": "Usługa OCR odrzuciła plik lub żądanie.",
+      "osrm_invalid_url": "Adres OSRM jest nieprawidłowy. Użyj pełnego adresu HTTP lub HTTPS.",
+      "osrm_connection_failed": "Usługa OSRM jest niedostępna. Sprawdź adres, port, kontener i sieć.",
+      "osrm_invalid_response": "Usługa OSRM nie zwróciła prawidłowej odpowiedzi.",
+      "export_invalid_date_range": "Data początkowa nie może być późniejsza niż data końcowa.",
+      "export_failed": "Nie udało się utworzyć eksportu CSV. Sprawdź dziennik Home Assistant, aby uzyskać więcej informacji.",
+      "duplicate_route_tracker": "Select two different GPS trackers.",
+      "ford_triplog_entity_not_allowed": "Encje Sunrise Ford Triplog nie mogą być używane jako źródło danych.",
+      "route_rebuild_confirmation_required": "Działanie musi zostać potwierdzone.",
+      "route_rebuild_failed": "Nie udało się zakończyć konserwacji tras. Sprawdź dziennik Home Assistant, aby uzyskać szczegóły.",
+      "route_osrm_not_configured": "OSRM nie jest skonfigurowany. Najpierw skonfiguruj adres OSRM.",
+      "user_place_load_failed": "Custom places could not be loaded.",
+      "user_place_not_found": "The selected place was not found.",
+      "user_place_save_failed": "The place could not be saved. Check name, coordinates and radius.",
+      "user_place_duplicate": "W tej lokalizacji lub w jej bezpośrednim sąsiedztwie istnieje już niestandardowe miejsce o tej nazwie.",
+      "user_place_delete_failed": "The place could not be deleted.",
+      "pause_place_no_coordinates": "Dla tej przerwy nie są dostępne współrzędne GPS.",
+      "journey_operation_busy": "Operacja konserwacji podróży jest już w toku. Poczekaj na jej zakończenie.",
+      "vehicle_context_invalid": "Wybrany pojazd nie jest obecnie dostępny.",
+      "financing_document_import_failed": "Nie udało się zaimportować dokumentu finansowania.",
+      "financing_ocr_failed": "Nie udało się przeanalizować dokumentu finansowania.",
+      "insurance_invalid": "Nieprawidłowe dane ubezpieczenia.",
+      "insurance_document_import_failed": "Nie udało się zaimportować dokumentu ubezpieczenia.",
+      "tax_invalid": "Dane podatku drogowego są nieprawidłowe.",
+      "invalid_financing_data": "Nieprawidłowe dane umowy.",
+      "vehicle_document_import_failed": "Nie udało się zaimportować dokumentu pojazdu.",
+      "expense_invalid": "Dane kosztu są nieprawidłowe.",
+      "expense_category_required": "Wybierz kategorię.",
+      "expense_invalid_category": "Nieprawidłowa kategoria.",
+      "expense_amount_required": "Wprowadź kwotę.",
+      "expense_invalid_amount": "Kwota jest nieprawidłowa.",
+      "expense_negative_amount": "Kwota nie może być ujemna.",
+      "expense_invalid_expense_date": "Data księgowania jest nieprawidłowa.",
+      "expense_invalid_year": "Rok jest nieprawidłowy.",
+      "expense_missing_date_or_year": "Podaj datę lub rok.",
+      "expense_missing_toll_date_or_year": "Dla opłaty/winiety podaj datę, początek ważności lub rok.",
+      "expense_invalid_valid_from": "Data początku ważności jest nieprawidłowa.",
+      "expense_invalid_valid_to": "Data końca ważności jest nieprawidłowa.",
+      "expense_both_validity_dates_required": "Dla okresu ważności wymagane są obie daty od i do.",
+      "expense_invalid_validity_range": "Data końca ważności nie może być wcześniejsza niż data początku.",
+      "expense_invalid_odometer": "Stan licznika jest nieprawidłowy.",
+      "cost_invalid_date": "Nieprawidłowa data. Użyj RRRR-MM-DD.",
+      "cost_invalid_date_range": "Data końcowa nie może poprzedzać początkowej.",
+      "cost_invalid_frequency": "Nieprawidłowa częstotliwość płatności.",
+      "cost_negative_amount": "Kwota nie może być ujemna.",
+      "cost_invalid_amount": "Nieprawidłowa kwota. Wprowadź liczbę.",
+      "cost_invalid_duration": "Nieprawidłowy okres. Sprawdź liczbę miesięcy."
+    },
+    "abort": {
+      "no_insurance_entries": "Brak wpisów ubezpieczenia.",
+      "no_tax_entries": "Brak wpisów podatku drogowego.",
+      "no_financing_contracts": "Brak umów finansowania.",
+      "no_expense_entries": "Brak zapisanych kosztów."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "trip_count": {
+        "name": "Liczba przejazdów"
+      },
+      "total_distance": {
+        "name": "Łączny dystans"
+      },
+      "total_duration": {
+        "name": "Łączny czas"
+      },
+      "total_driving_time": {
+        "name": "Łączny czas jazdy"
+      },
+      "last_distance": {
+        "name": "Dystans ostatniego przejazdu"
+      },
+      "last_average_speed": {
+        "name": "Średnia prędkość ostatniego przejazdu"
+      },
+      "last_duration": {
+        "name": "Czas trwania ostatniego przejazdu"
+      },
+      "last_driving_time": {
+        "name": "Czas jazdy ostatniego przejazdu"
+      },
+      "last_start_address": {
+        "name": "Adres początkowy ostatniego przejazdu"
+      },
+      "last_destination": {
+        "name": "Cel ostatniego przejazdu"
+      },
+      "last_start_time": {
+        "name": "Czas rozpoczęcia ostatniego przejazdu"
+      },
+      "last_end_time": {
+        "name": "Czas zakończenia ostatniego przejazdu"
+      },
+      "average_trip_distance": {
+        "name": "Średni dystans przejazdu"
+      },
+      "average_trip_duration": {
+        "name": "Średni czas przejazdu"
+      },
+      "last_journey": {
+        "name": "Ostatnia podróż"
+      },
+      "last_journey_overview": {
+        "name": "Przegląd ostatniej podróży"
+      },
+      "last_route": {
+        "name": "Ostatnia trasa"
+      },
+      "top_trip": {
+        "name": "Najlepszy przejazd"
+      },
+      "top_journey": {
+        "name": "Najlepsza podróż"
+      },
+      "top_day": {
+        "name": "Najlepszy dzień"
+      },
+      "top_locations": {
+        "name": "Najczęstsze miejsca wyjazdu i cele podróży"
+      },
+      "top_routes": {
+        "name": "Najczęstsze trasy"
+      },
+      "journey_history": {
+        "name": "Historia podróży"
+      },
+      "route_history": {
+        "name": "Historia tras"
+      },
+      "driving_monthly_statistics": {
+        "name": "Miesięczne statystyki jazdy"
+      },
+      "vehicle_source_status": {
+        "name": "Stan źródła danych pojazdu",
+        "state": {
+          "healthy": "Dostępne",
+          "degraded": "Ograniczone",
+          "grace_period": "Okres karencji",
+          "unavailable": "Niedostępne",
+          "unknown": "Nieznane"
+        }
+      },
+      "vehicle_details": {
+        "name": "Szczegóły pojazdu"
+      },
+      "insurance_tco": {
+        "name": "Ubezpieczenie TCO"
+      },
+      "financing_tco": {
+        "name": "Finansowanie TCO"
+      },
+      "cost_overview_tco": {
+        "name": "Przegląd kosztów TCO"
+      }
+    },
+    "binary_sensor": {
+      "trip_active": {
+        "name": "Przejazd aktywny"
+      },
+      "vehicle_source_connectivity": {
+        "name": "Łączność ze źródłem danych pojazdu"
+      }
+    },
+    "select": {
+      "route_history_date": {
+        "name": "Data historii"
+      },
+      "vehicle_context": {
+        "name": "Pojazd"
+      }
+    }
+  },
+  "common": {
+    "today": "Dzisiaj",
+    "yesterday": "Wczoraj",
+    "unknown": "Nieznane",
+    "no_gps_data": "Brak danych GPS",
+    "pause_action_save": "Zapisz",
+    "pause_action_clear": "Usuń dane ręczne",
+    "pause_action_back": "Wróć do postojów",
+    "receipt": "Paragon",
+    "receipt_none": "Brak paragonu",
+    "receipt_status_not_started": "Jeszcze nie uruchomiono",
+    "receipt_status_queued": "Oczekuje",
+    "receipt_status_running": "Przetwarzanie",
+    "receipt_status_completed": "Zakończono",
+    "receipt_status_failed": "Niepowodzenie",
+    "receipt_status_unread": "Jeszcze nie odczytano",
+    "receipt_status_ocr_completed": "OCR zakończony",
+    "receipt_text_none": "Nie rozpoznano tekstu.",
+    "receipt_open_browser": "Otwórz paragon w przeglądarce",
+    "receipt_back_list": "Wróć do listy paragonów",
+    "receipt_upload_ocr_enabled": "włączony – paragon zostanie przeanalizowany automatycznie",
+    "receipt_upload_ocr_disabled": "wyłączony – paragon zostanie tylko zapisany",
+    "ocr_enabled": "włączony",
+    "ocr_disabled": "wyłączony",
+    "ocr_service_disabled": "OCR wyłączony",
+    "ocr_pdf_first_page": "Tylko pierwsza strona",
+    "ocr_pdf_all_pages": "Wszystkie strony / brak informacji",
+    "operation_completed": "Operacja zakończona",
+    "selection_back": "← Wróć",
+    "document_pdf": "Dokument PDF",
+    "document_image": "Plik obrazu",
+    "document_generic": "Dokument",
+    "receipt_more": "więcej",
+    "export_all_data": "wszystkie dane",
+    "export_from": "od {date}",
+    "export_until": "do {date}",
+    "export_range": "{start}–{end}",
+    "receipt_delete": "Usuń paragon"
+  }
+}

@@ -1,16 +1,16 @@
 # Privacy
 
-Privacy is one of the core design principles of Ford Triplog.
+Privacy is one of the core design principles of Sunrise Ford Triplog.
 
 The integration is designed to keep your vehicle history under your control by storing all recorded data locally inside your Home Assistant installation.
 
-Ford Triplog does not operate a cloud service and does not require an external account.
+Sunrise Ford Triplog does not operate a cloud service and does not require an external account.
 
 ---
 
 # Local-First Design
 
-Ford Triplog follows a local-first approach.
+Sunrise Ford Triplog follows a local-first approach.
 
 All processing is performed inside Home Assistant, including:
 
@@ -28,7 +28,7 @@ No external database is required.
 
 ---
 
-# What Ford Triplog Stores
+# What Sunrise Ford Triplog Stores
 
 The integration stores only the information required to provide its functionality.
 
@@ -48,9 +48,9 @@ All data is stored locally.
 
 ---
 
-# What Ford Triplog Does NOT Upload
+# What Sunrise Ford Triplog Does NOT Upload
 
-Ford Triplog never uploads:
+Sunrise Ford Triplog never uploads:
 
 - Trip history
 - Charging history
@@ -63,19 +63,19 @@ Ford Triplog never uploads:
 - Receipt documents
 - Generated CSV exports
 
-There is no Ford Triplog cloud service.
+There is no Sunrise Ford Triplog cloud service.
 
 ---
 
 # FordPass Communication
 
-Ford Triplog does not communicate directly with Ford servers.
+Sunrise Ford Triplog does not communicate directly with Ford servers.
 
 Instead, it uses the existing Home Assistant FordPass integration.
 
 FordPass communication is limited to retrieving vehicle information already provided by that integration.
 
-Ford Triplog simply processes this information locally.
+Sunrise Ford Triplog simply processes this information locally.
 
 ---
 
@@ -149,7 +149,7 @@ Before sharing diagnostics publicly, always review the file for sensitive inform
 
 # Home Assistant Backups
 
-Ford Triplog data is included in normal Home Assistant backups.
+Sunrise Ford Triplog data is included in normal Home Assistant backups.
 
 Your trip history, charging history and statistics remain under your control.
 
@@ -163,7 +163,7 @@ You decide:
 
 # Open Source
 
-Ford Triplog is an open-source project.
+Sunrise Ford Triplog is an open-source project.
 
 The complete source code is publicly available on GitHub.
 
@@ -205,7 +205,7 @@ To maximise privacy, consider the following recommendations:
 
 # Frequently Asked Questions
 
-## Does Ford Triplog send my trips to a cloud service?
+## Does Sunrise Ford Triplog send my trips to a cloud service?
 
 No.
 
@@ -213,7 +213,7 @@ Trip history is stored locally inside Home Assistant.
 
 ---
 
-## Does Ford Triplog know my home address?
+## Does Sunrise Ford Triplog know my home address?
 
 Only if you create a Home charging location or if reverse geocoding resolves your location.
 
@@ -225,7 +225,7 @@ This information remains stored locally.
 
 Yes.
 
-You can remove the Ford Triplog storage files at any time.
+You can remove the Sunrise Ford Triplog storage files at any time.
 
 Deleting the storage removes all recorded trips, charging sessions and statistics.
 
@@ -246,8 +246,8 @@ Normal trip recording, charging detection and statistics operate locally.
 
 ---
 
-## Is Ford Triplog GDPR friendly?
+## Is Sunrise Ford Triplog GDPR friendly?
 
-Ford Triplog is designed around data minimisation and local processing.
+Sunrise Ford Triplog is designed around data minimisation and local processing.
 
 Because the integration does not operate a backend service or collect user data, all recorded information remains under the control of the Home Assistant user.

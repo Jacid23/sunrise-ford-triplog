@@ -10,7 +10,7 @@ import unittest
 
 HELPER_PATH = (
     Path(__file__).resolve().parents[1]
-    / "custom_components" / "ford_triplog" / "trip_start_position.py"
+    / "custom_components" / "sunrise_ford_triplog" / "trip_start_position.py"
 )
 spec = spec_from_file_location("test_triplog_parking_helpers", HELPER_PATH)
 helper = module_from_spec(spec)

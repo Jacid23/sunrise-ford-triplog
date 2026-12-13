@@ -1,6 +1,6 @@
 type: markdown
 content: |2-
-    {% set s = 'sensor.garage_ford_triplog_journey_history' %}
+    {% set s = 'sensor.garage_sunrise_ford_triplog_journey_history' %}
     {% set pauses = state_attr(s, 'pause_receipts') or [] %}
 
     # 🧾 Pausen-Belege

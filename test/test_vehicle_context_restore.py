@@ -11,7 +11,7 @@ import types
 import unittest
 from pathlib import Path
 
-SRC = Path(__file__).resolve().parents[1] / "custom_components" / "ford_triplog"
+SRC = Path(__file__).resolve().parents[1] / "custom_components" / "sunrise_ford_triplog"
 SENT: list[tuple] = []
 
 

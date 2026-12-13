@@ -1,6 +1,6 @@
 # Automation Examples
 
-Ford Triplog exposes native Home Assistant entities that can be used in automations.
+Sunrise Ford Triplog exposes native Home Assistant entities that can be used in automations.
 
 The following examples demonstrate common automation scenarios. They can be adapted to your own installation by replacing the example entity IDs with your actual entities.
 
@@ -11,11 +11,11 @@ The following examples demonstrate common automation scenarios. They can be adap
 Receive a notification whenever a charging session has completed.
 
 ```yaml
-alias: Ford Triplog - Charging Finished
+alias: Sunrise Ford Triplog - Charging Finished
 
 trigger:
   - platform: state
-    entity_id: binary_sensor.ford_triplog_charging_active
+    entity_id: binary_sensor.sunrise_ford_triplog_charging_active
     from: "on"
     to: "off"
 
@@ -34,7 +34,7 @@ action:
 Trigger an automation when the vehicle enters the Home zone.
 
 ```yaml
-alias: Ford Triplog - Vehicle Arrived Home
+alias: Sunrise Ford Triplog - Vehicle Arrived Home
 
 trigger:
   - platform: zone
@@ -54,7 +54,7 @@ action:
 # Vehicle Left Home
 
 ```yaml
-alias: Ford Triplog - Vehicle Left Home
+alias: Sunrise Ford Triplog - Vehicle Left Home
 
 trigger:
   - platform: zone
@@ -75,15 +75,15 @@ action:
 Notify when the latest trip exceeds a certain distance.
 
 ```yaml
-alias: Ford Triplog - Long Trip
+alias: Sunrise Ford Triplog - Long Trip
 
 trigger:
   - platform: state
-    entity_id: sensor.ford_triplog_last_trip_distance
+    entity_id: sensor.sunrise_ford_triplog_last_trip_distance
 
 condition:
   - condition: numeric_state
-    entity_id: sensor.ford_triplog_last_trip_distance
+    entity_id: sensor.sunrise_ford_triplog_last_trip_distance
     above: 300
 
 action:
@@ -100,7 +100,7 @@ action:
 Notify when the battery level becomes low.
 
 ```yaml
-alias: Ford Triplog - Low Battery
+alias: Sunrise Ford Triplog - Low Battery
 
 trigger:
   - platform: numeric_state
@@ -119,11 +119,11 @@ action:
 # Charging Started
 
 ```yaml
-alias: Ford Triplog - Charging Started
+alias: Sunrise Ford Triplog - Charging Started
 
 trigger:
   - platform: state
-    entity_id: binary_sensor.ford_triplog_charging_active
+    entity_id: binary_sensor.sunrise_ford_triplog_charging_active
     to: "on"
 
 action:
@@ -139,11 +139,11 @@ action:
 Inform the user where the vehicle has been charged.
 
 ```yaml
-alias: Ford Triplog - Charging Location
+alias: Sunrise Ford Triplog - Charging Location
 
 trigger:
   - platform: state
-    entity_id: binary_sensor.ford_triplog_charging_active
+    entity_id: binary_sensor.sunrise_ford_triplog_charging_active
     from: "on"
     to: "off"
 
@@ -153,7 +153,7 @@ action:
       title: Charging Completed
       message: >
         Location:
-        {{ states('sensor.ford_triplog_last_charging_location') }}
+        {{ states('sensor.sunrise_ford_triplog_last_charging_location') }}
 ```
 
 ---
@@ -163,7 +163,7 @@ action:
 Send a summary every evening.
 
 ```yaml
-alias: Ford Triplog - Daily Summary
+alias: Sunrise Ford Triplog - Daily Summary
 
 trigger:
   - platform: time
@@ -175,10 +175,10 @@ action:
       title: Daily Driving Summary
       message: >
         Distance:
-        {{ states('sensor.ford_triplog_total_distance') }}
+        {{ states('sensor.sunrise_ford_triplog_total_distance') }}
 
         Trips:
-        {{ states('sensor.ford_triplog_total_trips') }}
+        {{ states('sensor.sunrise_ford_triplog_total_trips') }}
 ```
 
 ---
@@ -188,11 +188,11 @@ action:
 Force a dashboard navigation when a trip finishes.
 
 ```yaml
-alias: Ford Triplog - Refresh Dashboard
+alias: Sunrise Ford Triplog - Refresh Dashboard
 
 trigger:
   - platform: state
-    entity_id: sensor.ford_triplog_last_trip_finished
+    entity_id: sensor.sunrise_ford_triplog_last_trip_finished
 
 action:
   - service: browser_mod.refresh
@@ -243,7 +243,7 @@ condition:
 
 # Example Triggers
 
-Typical Ford Triplog triggers include:
+Typical Sunrise Ford Triplog triggers include:
 
 - Last trip updated
 - Charging started
@@ -256,7 +256,7 @@ Typical Ford Triplog triggers include:
 
 # Ideas
 
-Ford Triplog can be used to automate many vehicle-related tasks.
+Sunrise Ford Triplog can be used to automate many vehicle-related tasks.
 
 Examples include:
 
@@ -283,4 +283,4 @@ Future documentation will include complete automation packages for:
 - Monthly reports
 - Vehicle maintenance reminders
 
-These examples will use only stable Ford Triplog entities to ensure compatibility across future releases.
+These examples will use only stable Sunrise Ford Triplog entities to ensure compatibility across future releases.

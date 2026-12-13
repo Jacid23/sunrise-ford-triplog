@@ -1,5 +1,26 @@
 # Changelog
 
+## 3.0.0 (Sunrise Ford Triplog, build 30001)
+
+First release of Sunrise Ford Triplog, a personal fork of Ford Triplog 2.8.0.
+
+### Changed
+- Runs as its own integration `sunrise_ford_triplog` beside the original Ford Triplog: own storage in `/config/.storage/sunrise_ford_triplog/`, own exports folder, own HTTP and websocket paths, own dispatcher signals and events, own **Sunrise Triplog** sidebar panel and a **Sunrise Ford Triplog** device whose entities are named `sensor.sunrise_ford_triplog_*`.
+- Starts with an empty history; it does not read the original Ford Triplog database.
+- Journeys contain trips and pauses only. Receipts attach to journey pauses; OCR stores the recognized text.
+- The Triplog panel shows distance and driving time per day, drives and stops in the timeline, and edits stops.
+- Monthly statistics and CSV exports cover distance, trips, journeys and driving time.
+- Warranty tracking covers the vehicle warranty.
+
+### Removed
+- Charging sessions, charging history and charging statistics sensors.
+- Charging locations, user and pending charging sites, and the OpenStreetMap charging databases.
+- Home, zone and dynamic charging tariffs and the external energy meter.
+- State of charge, battery capacity, energy, consumption and recuperation figures.
+- The kWh receipt parser and parser profiles.
+- EV-component and high-voltage battery warranty types.
+- Charging services (`import_charging_sites`, `download_charging_database`, `set_charge_cost`, `clear_charge_cost`, `simulate_dynamic_charging`).
+
 ## 2.8.0 (stable, build 28011)
 
 ### Added

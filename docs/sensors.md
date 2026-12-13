@@ -1,6 +1,6 @@
 # Sensors
 
-Ford Triplog provides a comprehensive set of native Home Assistant
+Sunrise Ford Triplog provides a comprehensive set of native Home Assistant
 sensors.
 
 The available entities are automatically created after the integration
@@ -13,7 +13,7 @@ charging session, as well as lifetime statistics.
 
 ## Shared dashboard entities in multi-vehicle installations
 
-Ford Triplog creates one shared group of sensor, binary-sensor and select entities, even when more than one vehicle is configured. Their readings follow the active vehicle selected by the shared vehicle selector. Their entity IDs are not duplicated for every vehicle. Since 2.8.0 the selector keeps its vehicle across Home Assistant restarts.
+Sunrise Ford Triplog creates one shared group of sensor, binary-sensor and select entities, even when more than one vehicle is configured. Their readings follow the active vehicle selected by the shared vehicle selector. Their entity IDs are not duplicated for every vehicle. Since 2.8.0 the selector keeps its vehicle across Home Assistant restarts.
 
 The shared entity group is owned by one loaded ConfigEntry; its internal SQLite `vehicle_id` does **not** have to be 1. In particular, a fresh installation with a single real vehicle assigned ID 2 should still create the shared sensors.
 
@@ -25,7 +25,7 @@ Monthly insurance, road-tax and financing TCO sensors use the currency stored wi
 
 # Overview
 
-Ford Triplog sensors include the following main categories:
+Sunrise Ford Triplog sensors include the following main categories:
 
 -   Current Journey
 -   Last Journey
@@ -117,7 +117,7 @@ The timeline contains ordered entries for:
 
 # History Sensors
 
-Ford Triplog provides history-oriented sensors for dashboard use and
+Sunrise Ford Triplog provides history-oriented sensors for dashboard use and
 record review.
 
 ## Journey History
@@ -313,7 +313,7 @@ Example:
 
 Displays the stored energy added during the latest completed charging
 session. Depending on the available vehicle source data, this can come from
-final Ford charging-session information or from Ford Triplog's stored
+final Ford charging-session information or from Sunrise Ford Triplog's stored
 charging calculation.
 
 Example:
@@ -354,7 +354,7 @@ Example:
 
 # Lifetime Statistics
 
-Ford Triplog continuously updates lifetime statistics.
+Sunrise Ford Triplog continuously updates lifetime statistics.
 
 ------------------------------------------------------------------------
 
@@ -412,14 +412,14 @@ Displays the number of recorded charging sessions.
 
 # Status Sensors
 
-Ford Triplog provides a status entity for active Trip detection.
+Sunrise Ford Triplog provides a status entity for active Trip detection.
 
 ## Current Trip Active
 
     Current Trip Active
 
-Indicates whether Ford Triplog currently considers a Trip active. The entity
-availability follows the Ford Triplog coordinator and its listener is
+Indicates whether Sunrise Ford Triplog currently considers a Trip active. The entity
+availability follows the Sunrise Ford Triplog coordinator and its listener is
 registered and removed with the Home Assistant entity lifecycle.
 
 Additional operational information is exposed through the relevant Trip,
@@ -429,11 +429,11 @@ Journey, Route and charging sensors rather than separate status entities.
 
 # Entity Naming
 
-Ford Triplog follows Home Assistant naming conventions.
+Sunrise Ford Triplog follows Home Assistant naming conventions.
 
 Example:
 
-    sensor.ford_triplog_last_trip_distance
+    sensor.sunrise_ford_triplog_last_trip_distance
 
 This makes entities easy to identify in dashboards, automations and
 templates.
@@ -498,10 +498,10 @@ Example automations are provided in:
 
 Previously recorded Trips, charging sessions, Journeys and Routes remain
 accessible after Home Assistant or integration restarts because persistent
-Ford Triplog data is stored locally in SQLite.
+Sunrise Ford Triplog data is stored locally in SQLite.
 
 During startup, source integrations can temporarily expose `unknown` or
-`unavailable` values. Ford Triplog normalizes these states instead of
+`unavailable` values. Sunrise Ford Triplog normalizes these states instead of
 treating them as numeric values.
 
 ------------------------------------------------------------------------

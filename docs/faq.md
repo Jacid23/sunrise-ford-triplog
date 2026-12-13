@@ -1,6 +1,6 @@
 # FAQ
 
-This document answers the most frequently asked questions about Ford Triplog.
+This document answers the most frequently asked questions about Sunrise Ford Triplog.
 
 If your question is not covered here, please check the documentation or open a GitHub issue.
 
@@ -8,30 +8,30 @@ If your question is not covered here, please check the documentation or open a G
 
 # General
 
-## What is Ford Triplog?
+## What is Sunrise Ford Triplog?
 
-Ford Triplog is a Home Assistant custom integration that automatically records trips and charging sessions for Ford electric vehicles.
+Sunrise Ford Triplog is a Home Assistant custom integration that automatically records trips and charging sessions for Ford electric vehicles.
 
 It extends the existing FordPass integration by creating a permanent local history with statistics, charging information and Home Assistant sensors.
 
 ---
 
-## Does Ford Triplog replace the FordPass integration?
+## Does Sunrise Ford Triplog replace the FordPass integration?
 
 No.
 
 
-Ford Triplog uses Home Assistant vehicle entities as its data source. FordPass is the traditional source, while Ford Triplog 2.2 allows the configured vehicle entities to be changed later when using another compatible vehicle-data integration.
+Sunrise Ford Triplog uses Home Assistant vehicle entities as its data source. FordPass is the traditional source, while Sunrise Ford Triplog 2.2 allows the configured vehicle entities to be changed later when using another compatible vehicle-data integration.
 
-Ford Triplog processes and stores the selected vehicle information locally.
+Sunrise Ford Triplog processes and stores the selected vehicle information locally.
 
 ---
 
-## Is Ford Triplog free?
+## Is Sunrise Ford Triplog free?
 
 Yes.
 
-Ford Triplog is an open-source project released under the MIT License.
+Sunrise Ford Triplog is an open-source project released under the MIT License.
 
 ---
 
@@ -53,7 +53,7 @@ Other Ford EVs may work as long as they are supported by the FordPass integratio
 
 # Installation
 
-## How do I install Ford Triplog?
+## How do I install Sunrise Ford Triplog?
 
 Install it through the Home Assistant Marketplace (**Settings → Marketplace**, Home Assistant 2026.11 or newer) or through HACS on older versions.
 
@@ -141,7 +141,7 @@ No manual action is required.
 
 ---
 
-## Can Ford Triplog distinguish AC and DC charging?
+## Can Sunrise Ford Triplog distinguish AC and DC charging?
 
 Charging sessions are recorded regardless of charging type.
 
@@ -153,7 +153,7 @@ At present, AC and DC charging are not stored as separate session types.
 
 Yes.
 
-Whenever possible, Ford Triplog associates a charging session with the previous trip while keeping both records separate.
+Whenever possible, Sunrise Ford Triplog associates a charging session with the previous trip while keeping both records separate.
 
 ---
 
@@ -161,7 +161,7 @@ Whenever possible, Ford Triplog associates a charging session with the previous 
 
 ## How are charging locations recognized?
 
-Ford Triplog uses the following priority:
+Sunrise Ford Triplog uses the following priority:
 
 1. FordPass
 2. User Charging Locations
@@ -202,7 +202,7 @@ Only future charging sessions use the updated location.
 
 No.
 
-Ford Triplog works without it.
+Sunrise Ford Triplog works without it.
 
 However, public charging location recognition is significantly improved when a charging database is installed.
 
@@ -259,15 +259,15 @@ All entities are standard Home Assistant entities.
 
 Yes.
 
-Ford Triplog 2.2 can export Trips, Journeys and charging sessions as CSV files. Exports can optionally be filtered by date and downloaded directly through Home Assistant.
+Sunrise Ford Triplog 2.2 can export Trips, Journeys and charging sessions as CSV files. Exports can optionally be filtered by date and downloaded directly through Home Assistant.
 
 ---
 
-## Does Ford Triplog use SQLite?
+## Does Sunrise Ford Triplog use SQLite?
 
 Yes.
 
-Ford Triplog 2.2 supports both JSON and SQLite during the storage transition. JSON remains the default read backend after an upgrade, while SQLite can be selected explicitly in the integration settings.
+Sunrise Ford Triplog 2.2 supports both JSON and SQLite during the storage transition. JSON remains the default read backend after an upgrade, while SQLite can be selected explicitly in the integration settings.
 
 Compatible data is written to both formats during this transition phase.
 
@@ -277,7 +277,7 @@ Compatible data is written to both formats during this transition phase.
 
 Yes.
 
-Clearly invalid or suspicious charging sessions can be selected in the Ford Triplog options and deleted after confirmation. Dependent Journey and statistics data is rebuilt as required.
+Clearly invalid or suspicious charging sessions can be selected in the Sunrise Ford Triplog options and deleted after confirmation. Dependent Journey and statistics data is rebuilt as required.
 
 ---
 
@@ -317,11 +317,11 @@ Everything is stored locally.
 
 ---
 
-## Does Ford Triplog use its own cloud?
+## Does Sunrise Ford Triplog use its own cloud?
 
 No.
 
-There is no Ford Triplog cloud service.
+There is no Sunrise Ford Triplog cloud service.
 
 ---
 
@@ -339,7 +339,7 @@ All recorded data remains inside your Home Assistant installation.
 
 Yes.
 
-The complete Ford Triplog storage directory is included in normal Home Assistant backups.
+The complete Sunrise Ford Triplog storage directory is included in normal Home Assistant backups.
 
 ---
 
@@ -347,7 +347,7 @@ The complete Ford Triplog storage directory is included in normal Home Assistant
 
 Yes.
 
-Restoring a Home Assistant backup restores the Ford Triplog history as well.
+Restoring a Home Assistant backup restores the Sunrise Ford Triplog history as well.
 
 ---
 
@@ -399,13 +399,13 @@ Restart Home Assistant after updating.
 GitHub Issues:
 
 ```
-https://github.com/weberdomi-ctrl/ford-triplog/issues
+https://github.com/Jacid23/sunrise-ford-triplog/issues
 ```
 
 Please include:
 
 - Home Assistant version
-- Ford Triplog version
+- Sunrise Ford Triplog version
 - Diagnostics
 - Relevant log entries
 
@@ -427,6 +427,6 @@ CONTRIBUTING.md
 
 ## Where can I support the project?
 
-If Ford Triplog is useful to you, consider supporting future development through the Ko-fi link provided in the README.
+If Sunrise Ford Triplog is useful to you, consider supporting future development through the Ko-fi link provided in the README.
 
 Every contribution helps improve the project.

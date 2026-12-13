@@ -9,7 +9,7 @@ from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-HELPER = ROOT / "custom_components" / "ford_triplog" / "trip_start_position.py"
+HELPER = ROOT / "custom_components" / "sunrise_ford_triplog" / "trip_start_position.py"
 spec = spec_from_file_location("parking_off_r4", HELPER)
 parking = module_from_spec(spec)
 spec.loader.exec_module(parking)
@@ -197,7 +197,7 @@ class MissingOffParkingR4Tests(unittest.TestCase):
         ))
 
     def test_new_code_watches_and_rechecks_both_relevant_events(self):
-        coordinator = (ROOT / "custom_components" / "ford_triplog" /
+        coordinator = (ROOT / "custom_components" / "sunrise_ford_triplog" /
                        "coordinator.py").read_text()
         self.assertIn("pending_ignition_off_parking_snapshot(", coordinator)
         self.assertGreaterEqual(coordinator.count(

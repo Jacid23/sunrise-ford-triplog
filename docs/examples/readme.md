@@ -7,18 +7,15 @@ Before using them, adjust the entity IDs to match your installation.
 ## Current dashboards
 
 - `ford_triplog_letzte_tour_dashboard.md` – Last Journey Dashboard
-- `ford_triplog_letzte_ladung_dashboard.md` – Last Charging Dashboard
-- `ford_triplog_letzte_tour_map_dashboard` – Last Journey Map Dashboard
+- `sunrise_ford_triplog_letzte_tour_map_dashboard` – Last Journey Map Dashboard
 
 ## History dashboards
 
-The History dashboards use the shared Ford Triplog History date selection. Changing the selected date updates the available Route, Journey, Charging and Receipt history for that day.
+The History dashboards use the shared Sunrise Ford Triplog History date selection. Changing the selected date updates the available Route, Journey, Charging and Receipt history for that day.
 
 - `ford_triplog_history_datumauswahl_dashboard.md` – History date selection
 - `ford_triplog_history_tour_dashboard.md` – Journey history for the selected day
 - `ford_triplog_history_tourmap_dashboard.md` – Route map for the selected day
-- `ford_triplog_history_ladungen_dashboard.md` – Charging history for the selected day
-- `ford_triplog_history_ladebelege_dashboard.md` – Charging receipts for the selected day
 
 The route map can be configured to remain hidden on days without route data. Charging-only days can still be selected and displayed.
 

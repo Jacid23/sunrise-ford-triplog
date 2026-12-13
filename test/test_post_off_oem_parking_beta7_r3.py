@@ -9,7 +9,7 @@ from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-HELPER = ROOT / "custom_components" / "ford_triplog" / "trip_start_position.py"
+HELPER = ROOT / "custom_components" / "sunrise_ford_triplog" / "trip_start_position.py"
 spec = spec_from_file_location("parked_oem_r3", HELPER)
 parking = module_from_spec(spec)
 spec.loader.exec_module(parking)
@@ -144,7 +144,7 @@ class PostOffFordGpsTests(unittest.TestCase):
         ))
 
     def test_coordinator_handles_both_update_and_finalize_paths(self):
-        text = (ROOT / "custom_components" / "ford_triplog" / "coordinator.py").read_text()
+        text = (ROOT / "custom_components" / "sunrise_ford_triplog" / "coordinator.py").read_text()
         self.assertGreaterEqual(text.count("confirmed_post_off_oem_parking_fix("), 2)
         self.assertIn("self.route_tracker.get_last_point(", text)
         self.assertIn("self._schedule_parking_position_save(refreshed)", text)

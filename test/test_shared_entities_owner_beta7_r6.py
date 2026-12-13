@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT / "custom_components" / "ford_triplog"
+SRC = ROOT / "custom_components" / "sunrise_ford_triplog"
 CONTEXT = (SRC / "vehicle_context.py").read_text(encoding="utf-8")
 TREE = ast.parse(CONTEXT)
 

@@ -1,8 +1,8 @@
 # Configuration
 
-Ford Triplog is configured through Home Assistant ConfigEntries. This page describes version 2.8.0.
+Sunrise Ford Triplog is configured through Home Assistant ConfigEntries. This page describes version 2.8.0.
 
-Each configured vehicle has its own Ford Triplog ConfigEntry and its own vehicle
+Each configured vehicle has its own Sunrise Ford Triplog ConfigEntry and its own vehicle
 data sources. The integration keeps the recorded history separated by a stable
 internal `vehicle_id`.
 
@@ -20,12 +20,12 @@ Navigate to:
 Settings
 → Devices & Services
 → Add Integration
-→ Ford Triplog
+→ Sunrise Ford Triplog
 ```
 
-Create one Ford Triplog ConfigEntry for each vehicle you want to record.
+Create one Sunrise Ford Triplog ConfigEntry for each vehicle you want to record.
 
-If the local Ford Triplog database contains a stored vehicle configuration snapshot that is not currently claimed by a ConfigEntry, the setup flow first offers **Recover vehicle configuration** or **New vehicle**. Recovery is intended for restoring a missing ConfigEntry while keeping the existing vehicle ID/history.
+If the local Sunrise Ford Triplog database contains a stored vehicle configuration snapshot that is not currently claimed by a ConfigEntry, the setup flow first offers **Recover vehicle configuration** or **New vehicle**. Recovery is intended for restoring a missing ConfigEntry while keeping the existing vehicle ID/history.
 
 The normal new-vehicle setup asks for the core vehicle entities plus Smart Trip settings.
 
@@ -47,7 +47,7 @@ Typical source:
 sensor.explorer_ignition
 ```
 
-Ford Triplog expects a compatible vehicle-state sensor and normalizes supported
+Sunrise Ford Triplog expects a compatible vehicle-state sensor and normalizes supported
 source values internally.
 
 ### Odometer
@@ -116,7 +116,7 @@ sensor.explorer_charging
 ```
 
 The exact raw values depend on the selected vehicle integration and are
-normalized by Ford Triplog.
+normalized by Sunrise Ford Triplog.
 
 ### Last Charge
 
@@ -132,7 +132,7 @@ information after the local charging session has already completed.
 
 Select input entities from the vehicle integration itself.
 
-Do **not** select Ford Triplog's own output entities as inputs. Ford Triplog
+Do **not** select Sunrise Ford Triplog's own output entities as inputs. Sunrise Ford Triplog
 filters its own entities from the normal selectors to reduce accidental
 feedback configurations.
 
@@ -143,7 +143,7 @@ physical vehicle.
 
 # Vehicle Identity and Multi-Vehicle Setup
 
-Ford Triplog 2.6 attempts to discover vehicle identity from Home Assistant
+Sunrise Ford Triplog 2.6 attempts to discover vehicle identity from Home Assistant
 registry/device information where available.
 
 Detected information can include:
@@ -157,10 +157,10 @@ Detected information can include:
 The identity is used to create or recover the vehicle's stable internal
 `vehicle_id`.
 
-To add another vehicle, add **Ford Triplog** again under Home Assistant
+To add another vehicle, add **Sunrise Ford Triplog** again under Home Assistant
 Integrations and select the entities of that vehicle.
 
-If the same VIN is already configured, Ford Triplog detects the duplicate.
+If the same VIN is already configured, Sunrise Ford Triplog detects the duplicate.
 Normal installations should not create a second ConfigEntry for the same
 physical vehicle.
 
@@ -170,19 +170,19 @@ physical vehicle.
 
 The SQLite `vehicle_id` is a stable database key, **not** an ordering number or the number of configured vehicles. A fresh single-vehicle installation may legitimately assign its first real vehicle ID **2**, for example after the initial placeholder ID 1 has been removed.
 
-Starting with **2.7.0** (introduced during Beta 7), the sensor, binary-sensor and select platforms no longer assume that `vehicle_id=1` owns the shared dashboard entity set. Exactly one loaded Ford Triplog ConfigEntry owns that set, and runtime proxies continue to display data for the vehicle chosen in the shared selector.
+Starting with **2.7.0** (introduced during Beta 7), the sensor, binary-sensor and select platforms no longer assume that `vehicle_id=1` owns the shared dashboard entity set. Exactly one loaded Sunrise Ford Triplog ConfigEntry owns that set, and runtime proxies continue to display data for the vehicle chosen in the shared selector.
 
 Loading another vehicle does not create duplicate public entities. When the ConfigEntry owning the shared entity set is permanently removed, a remaining vehicle ConfigEntry is reloaded so the shared UI can be restored. Normal options reloads keep the vehicle data and do not renumber the IDs.
 
-**Do not edit SQLite vehicle IDs, remove placeholder records manually or delete `ford_triplog.db` to repair missing sensors.** See [Troubleshooting](troubleshooting.md) for the supported update procedure.
+**Do not edit SQLite vehicle IDs, remove placeholder records manually or delete `sunrise_ford_triplog.db` to repair missing sensors.** See [Troubleshooting](troubleshooting.md) for the supported update procedure.
 
 ---
 
 # Vehicle Selector
 
-Ford Triplog exposes one shared **Vehicle** selector.
+Sunrise Ford Triplog exposes one shared **Vehicle** selector.
 
-The selector changes which vehicle is shown by the shared Ford Triplog
+The selector changes which vehicle is shown by the shared Sunrise Ford Triplog
 dashboard and History entities.
 
 This avoids creating a complete duplicate sensor set for every configured
@@ -225,14 +225,14 @@ to remain part of the same Trip.
 
 ---
 
-# Ford Triplog Settings
+# Sunrise Ford Triplog Settings
 
 Open:
 
 ```text
 Settings
 → Devices & Services
-→ Ford Triplog
+→ Sunrise Ford Triplog
 → Configure
 ```
 
@@ -306,7 +306,7 @@ Each vehicle can therefore use its own battery capacity.
 # Vehicle Settings
 
 **Vehicle settings** shows the detected identity of the selected vehicle and
-allows its Ford Triplog display name to be changed.
+allows its Sunrise Ford Triplog display name to be changed.
 
 Identity information can include:
 
@@ -340,9 +340,9 @@ Optional sources can also be cleared later.
 
 # Physical Plug State
 
-There is no manual plug-state field in the Ford Triplog configuration.
+There is no manual plug-state field in the Sunrise Ford Triplog configuration.
 
-For compatible Ford Connect/FordPass devices, Ford Triplog automatically
+For compatible Ford Connect/FordPass devices, Sunrise Ford Triplog automatically
 looks for a supported EV plug-state entity on the same Home Assistant device.
 
 When a valid physical plug state is available:
@@ -392,7 +392,7 @@ A phone that stayed at home is therefore ignored. Both traces are not merged.
 A phone tracker is only valid while the phone is travelling with the selected
 vehicle.
 
-At Trip completion, Ford Triplog compares the auxiliary route source with
+At Trip completion, Sunrise Ford Triplog compares the auxiliary route source with
 vehicle GPS.
 
 If the two sources differ by more than 250 m:
@@ -409,7 +409,7 @@ somewhere else from creating a false long-distance route.
 
 # OSRM
 
-Ford Triplog can optionally use an OSRM server to match recorded GPS traces to
+Sunrise Ford Triplog can optionally use an OSRM server to match recorded GPS traces to
 the road network.
 
 Per-vehicle settings include:
@@ -432,7 +432,7 @@ OSRM is optional. Raw route recording continues without it.
 
 # Home Charging Tariffs
 
-Ford Triplog stores home charging tariff periods centrally in SQLite.
+Sunrise Ford Triplog stores home charging tariff periods centrally in SQLite.
 
 This prevents the same tariff table from being duplicated for every vehicle
 ConfigEntry.
@@ -478,7 +478,7 @@ Open:
 ```text
 Settings
 → Devices & Services
-→ Ford Triplog
+→ Sunrise Ford Triplog
 → Configure
 → Costs
 ```
@@ -562,7 +562,7 @@ Open:
 ```text
 Settings
 → Devices & Services
-→ Ford Triplog
+→ Sunrise Ford Triplog
 → Configure
 → Vehicle data
 ```
@@ -587,7 +587,7 @@ Each warranty can have a duration in years and/or mileage limit. The Vehicle Det
 
 # Configuration Recovery
 
-Ford Triplog 2.6 stores a recovery snapshot after each successful vehicle ConfigEntry setup.
+Sunrise Ford Triplog 2.6 stores a recovery snapshot after each successful vehicle ConfigEntry setup.
 
 The snapshot contains the ConfigEntry data/options required to rebuild the vehicle source mapping and keeps the original internal `vehicle_id`.
 
@@ -597,7 +597,7 @@ Recovery workflow:
 Settings
 → Devices & Services
 → Add Integration
-→ Ford Triplog
+→ Sunrise Ford Triplog
 → Recover vehicle configuration
 ```
 
@@ -610,13 +610,13 @@ Important details:
 - Global home tariffs are not copied into the snapshot.
 - Auto-discovered Ford physical plug state is not copied; it is rediscovered.
 - Recovery recreates the ConfigEntry from the stored source mappings/options.
-- Deliberate normal removal of a Ford Triplog vehicle remains a deletion workflow; recovery targets accidental/lost ConfigEntry scenarios.
+- Deliberate normal removal of a Sunrise Ford Triplog vehicle remains a deletion workflow; recovery targets accidental/lost ConfigEntry scenarios.
 
 ---
 
 # Charging Location Database
 
-Ford Triplog can use an offline OpenStreetMap charging-site database.
+Sunrise Ford Triplog can use an offline OpenStreetMap charging-site database.
 
 Benefits include:
 
@@ -631,7 +631,7 @@ The charging-site country is configured in General settings.
 
 ## Download Database
 
-Open the Ford Triplog options menu and select the charging-site database
+Open the Sunrise Ford Triplog options menu and select the charging-site database
 workflow.
 
 A country database can be downloaded from OpenStreetMap and processed locally.
@@ -639,13 +639,13 @@ A country database can be downloaded from OpenStreetMap and processed locally.
 Depending on country size and Home Assistant hardware, processing can take
 several minutes.
 
-A pre-generated Ford Triplog charging-site JSON database can also be imported.
+A pre-generated Sunrise Ford Triplog charging-site JSON database can also be imported.
 
 ---
 
 # User Charging Locations
 
-Custom charging locations can be created and managed directly in Ford Triplog.
+Custom charging locations can be created and managed directly in Sunrise Ford Triplog.
 
 Typical examples:
 
@@ -713,7 +713,7 @@ The exact available fields depend on the vehicle source.
 
 # Storage
 
-Ford Triplog 2.6 uses SQLite as the sole productive history datastore.
+Sunrise Ford Triplog 2.6 uses SQLite as the sole productive history datastore.
 
 There is no JSON/SQLite read-backend selector in current releases.
 
@@ -729,7 +729,7 @@ manual database conversion is required.
 
 # Export
 
-Ford Triplog can export:
+Sunrise Ford Triplog can export:
 
 - Trips
 - Journeys
@@ -746,7 +746,7 @@ Date filtering is available where supported by the export type.
 
 # History and Maintenance
 
-Ford Triplog provides guarded maintenance functions for the selected vehicle.
+Sunrise Ford Triplog provides guarded maintenance functions for the selected vehicle.
 
 Available workflows include:
 
@@ -799,7 +799,7 @@ Navigate to:
 ```text
 Settings
 → Devices & Services
-→ Ford Triplog
+→ Sunrise Ford Triplog
 ```
 
 Diagnostics are intended to help identify configuration/runtime problems
@@ -809,7 +809,7 @@ without requiring manual access to the Triplog database.
 
 # Local Data
 
-Ford Triplog keeps its persistent history locally in Home Assistant.
+Sunrise Ford Triplog keeps its persistent history locally in Home Assistant.
 
 This includes:
 
@@ -847,7 +847,7 @@ Vehicle-specific changes apply to the currently selected vehicle.
 Changing source entities or the vehicle display name does not move existing
 history to another vehicle.
 
-Adding a second vehicle should be done by creating another Ford Triplog
+Adding a second vehicle should be done by creating another Sunrise Ford Triplog
 ConfigEntry rather than replacing the first vehicle's sources.
 
 ---
@@ -858,7 +858,7 @@ For the most reliable results:
 
 - Use Ford Connect for Ford vehicles where available.
 - Select all core vehicle entities from the same physical vehicle.
-- Never use Ford Triplog output entities as Ford Triplog inputs.
+- Never use Sunrise Ford Triplog output entities as Sunrise Ford Triplog inputs.
 - Use the vehicle's own tracker as **Vehicle Tracker**.
 - Configure a phone only as the optional **Route Tracker**.
 - Enter the correct usable battery capacity for each vehicle.
@@ -869,13 +869,13 @@ For the most reliable results:
 - Keep Home Assistant and the selected vehicle-source integration up to date.
 - Use validity periods for recurring costs so TCO allocation reflects the covered period.
 - Review OCR-prefilled vehicle/financing/insurance values before saving.
-- Keep `ford_triplog.db` together with the local document directories when restoring a full Triplog backup.
+- Keep `sunrise_ford_triplog.db` together with the local document directories when restoring a full Triplog backup.
 
 
 ---
 
-## Ford Triplog 2.7.0 — Dynamic charging tariffs
+## Sunrise Ford Triplog 2.7.0 — Dynamic charging tariffs
 
-Since version 2.7.0, Ford Triplog supports dynamic Home Assistant electricity-price entities alongside fixed home charging tariffs, with separate vehicle- and zone-specific tariff settings. Supported price units include `<CURRENCY>/kWh` for the configured currency (for example `EUR/kWh`, `CHF/kWh`, `GBP/kWh`), `ct/kWh` for EUR, `Rp/kWh` for CHF and `p/kWh` for GBP (since 2.8.0). Suitable external energy-meter data can supply the billable kWh independently of the vehicle-reported charging energy.
+Since version 2.7.0, Sunrise Ford Triplog supports dynamic Home Assistant electricity-price entities alongside fixed home charging tariffs, with separate vehicle- and zone-specific tariff settings. Supported price units include `<CURRENCY>/kWh` for the configured currency (for example `EUR/kWh`, `CHF/kWh`, `GBP/kWh`), `ct/kWh` for EUR, `Rp/kWh` for CHF and `p/kWh` for GBP (since 2.8.0). Suitable external energy-meter data can supply the billable kWh independently of the vehicle-reported charging energy.
 
 For setup details and diagnostic attributes, see the [dynamic charging tariff guide](dynamic_charging_tariffs_2_7_beta.md). The stable release notes document the final scope and limitations: [2.7.0 release notes](../RELEASE_2.7.0.md).

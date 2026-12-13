@@ -1,301 +1,99 @@
 # Installation
 
-Ford Triplog is distributed through the Home Assistant Marketplace. Since Home Assistant 2026.11 the Marketplace is built into Home Assistant and replaces the separate Home Assistant Community Store (HACS). On older Home Assistant versions, install Ford Triplog through HACS.
+Sunrise Ford Triplog is installed as a custom repository through the Home
+Assistant Marketplace (Home Assistant 2026.11 or newer) or through HACS on
+older versions. It is not listed in the default catalog, so searching for
+"Ford Triplog" there finds the original project, not this one.
 
-Installation only takes a few minutes and does not require any manual file copying.
+It installs as its own integration (`sunrise_ford_triplog`) and can run beside
+the original Ford Triplog without touching its files, entities or database.
 
 ---
 
 # Requirements
 
-Before installing Ford Triplog, ensure the following requirements are met.
-
-## Home Assistant
-
 - Home Assistant 2026.6 or newer
+- The Home Assistant Marketplace (Home Assistant 2026.11 or newer) or HACS (older versions)
+- A vehicle data integration that provides these entities:
+  - Vehicle tracker (`device_tracker`)
+  - Ignition state
+  - Odometer
 
-Earlier versions may work but are not officially supported.
-
----
-
-## Marketplace or HACS
-
-- **Home Assistant 2026.11 or newer:** use **Settings → Marketplace**. Nothing needs to be installed first.
-- **Home Assistant 2026.6 to 2026.10:** use HACS. If HACS is not installed yet, follow the official installation guide: https://hacs.xyz/
-
----
-
-## Vehicle Data Integration
-
-Ford Triplog requires compatible Home Assistant vehicle entities.
-
-Ford Connect is the recommended source for Ford vehicles; FordPass and other compatible vehicle-data integrations can also be used. The selected vehicle entities can be changed later without deleting the existing Triplog history.
-
-Make sure your vehicle data source is correctly connected and the following entities are available:
-
-- Vehicle Tracker
-- Odometer
-- State of Charge (SOC)
-- Ignition
+Ford Connect is the recommended source for Ford vehicles. FordPass and other
+entity-based vehicle sources can be used when they expose the entities above.
+The same vehicle entities can feed both Ford Triplog and Sunrise Ford Triplog.
 
 ---
 
-# Installation
+# Install
 
-## Step 1
+1. Open **Settings → Marketplace** (Home Assistant 2026.11 or newer) or
+   **HACS** (older versions).
+2. Add a custom repository:
+   - Repository: `https://github.com/Jacid23/sunrise-ford-triplog`
+   - Type: **Integration**
 
-Open **Settings → Marketplace** (Home Assistant 2026.11 or newer) or **HACS** (older versions).
+   In HACS this is **⋮ → Custom repositories**.
+3. Open **Sunrise Ford Triplog** from the list and select **Download**.
+4. Restart Home Assistant.
+5. Go to **Settings → Devices & services → Add integration** and search for
+   **Sunrise Ford Triplog**.
 
----
+## Manual installation
 
-## Step 2
-
-Search for:
-
-```
-Ford Triplog
-```
-
-Open the integration page.
-
----
-
-## Step 3
-
-Click
-
-```
-Download
-```
-
-Wait until the download has finished.
+Copy `custom_components/sunrise_ford_triplog` from a published release into
+`/config/custom_components/sunrise_ford_triplog` and restart Home Assistant.
 
 ---
 
-## Step 4
+# Initial configuration
 
-Restart Home Assistant.
+Setup asks for the vehicle entities. They can be changed later under
+**Configure → Settings → Vehicle sensors**.
 
-This step is required after the first installation.
+| Field | Example |
+| --- | --- |
+| Vehicle tracker | `device_tracker.ford_explorer` |
+| Ignition | `sensor.explorer_ignition` |
+| Odometer | `sensor.explorer_odometer` |
 
----
-
-## Step 5
-
-Open
-
-```
-Settings
-→ Devices & Services
-→ Add Integration
-```
-
-Search for
-
-```
-Ford Triplog
-```
-
-Select the integration.
-
----
-
-# Initial Configuration
-
-During setup you will be asked to select four vehicle entities. These selections can be changed later in the Ford Triplog options.
-
-## Vehicle Tracker
-
-The tracker entity representing your vehicle.
-
-Example:
-
-```
-device_tracker.ford_explorer
-```
-
----
-
-## Ignition Sensor
-
-Entity indicating whether the vehicle ignition is on.
-
-Example:
-
-```
-binary_sensor.explorer_ignition
-```
-
----
-
-## Odometer
-
-Current vehicle mileage.
-
-Example:
-
-```
-sensor.explorer_odometer
-```
-
----
-
-## State of Charge
-
-Battery charge level.
-
-Example:
-
-```
-sensor.explorer_soc
-```
-
----
-
-# Optional Settings
-
-After installation, additional options are available.
-
-## Smart Trip
-
-Combines short stops into one continuous journey.
-
-Useful for:
-
-- Shopping
-- Charging stops
-- Picking up passengers
-- Short breaks
-
----
-
-## Smart Trip Timeout
-
-Defines how long a stop may last before a trip is considered finished.
-
-Typical values:
+Smart Trip combines short stops into one continuous trip. The timeout decides
+how long a stop may last before the trip ends:
 
 | Timeout | Result |
-|----------|--------|
+| --- | --- |
 | 60 seconds | Very aggressive merging |
 | 180 seconds | Recommended |
 | 300 seconds | Conservative |
 
 ---
 
-## Battery Capacity
+# What gets created
 
-Allows entering the usable battery capacity.
+- A **Sunrise Ford Triplog** device with sensors named
+  `sensor.sunrise_ford_triplog_*`
+- The **Sunrise Triplog** sidebar panel for administrators
+- A local SQLite database at
+  `/config/.storage/sunrise_ford_triplog/sunrise_ford_triplog.db`
+- Receipts and vehicle documents under
+  `/config/.storage/sunrise_ford_triplog/`
+- CSV exports under `/config/sunrise_ford_triplog/export/`
 
-This improves energy calculations.
-
-Example:
-
-```
-79 kWh
-```
-
----
-
-## Charging Database Country
-
-Select the OpenStreetMap charging database to use.
-
-Supported countries depend on the available downloadable databases.
-
-The selected country can be changed later at any time.
-
----
-
-# Download Charging Database
-
-Open
-
-```
-Settings
-→ Devices & Services
-→ Ford Triplog
-→ Configure
-```
-
-Select
-
-```
-Download Charging Database
-```
-
-Choose the desired country.
-
-The database is downloaded automatically and stored locally.
-
----
-
-# Changing Vehicle Data Source
-
-The configured tracker, ignition, odometer and SOC entities can be changed later.
-
-This can be used to migrate between compatible vehicle-data integrations while preserving the existing Ford Triplog history.
-
----
-
-# Installing or Upgrading to Stable 2.8.0
-
-Version `2.8.0` (build `28011`) is available once the corresponding GitHub tag and release are published.
-
-1. Back up the Home Assistant configuration, `/config/.storage/ford_triplog/ford_triplog.db`, and any stored receipts/documents.
-2. Open **Ford Triplog** in the Marketplace (or in HACS on older Home Assistant versions) and install the update. You do not need to enable pre-release versions.
-3. Restart Home Assistant. Check that the integration reports `2.8.0` (build `28011`) and confirm the entities and historical trips/charges.
-4. Open the **Triplog** panel and reload the page once without cache (Ctrl+F5, or Cmd+Shift+R on a Mac) so the browser loads the new panel script.
-5. Select your vehicle once in the shared vehicle selector. From then on the selection is kept across restarts.
-6. Verify existing tariff settings, charging-energy meter entities and Route Tracker settings after upgrading.
-
-For a manual installation, use files from the same published `2.8.0` tag; do not mix stable and beta source files.
-
-
-## Fresh single-vehicle installations
-
-An internal `vehicle_id` of **2 or higher** is valid even when only one vehicle is configured. Since 2.7.0, Ford Triplog creates the shared entity set for the owner ConfigEntry regardless of that number. There is **no need to modify the SQLite database**, recreate the integration or delete history.
-
-The shared dashboard entities are created once; selecting another vehicle changes the displayed vehicle data without duplicating the entity IDs. See [Configuration](configuration.md) and [Troubleshooting](troubleshooting.md).
+Sunrise Ford Triplog starts with an empty history. It does not read or import
+data from an existing Ford Triplog installation.
 
 ---
 
 # Updating
 
-Updates are installed through the Marketplace (or HACS on older Home Assistant versions).
+1. Open **Settings → Marketplace** or HACS.
+2. Update **Sunrise Ford Triplog**.
+3. Restart Home Assistant.
+4. Open the **Sunrise Triplog** panel and reload the page once without cache
+   (Ctrl+F5, or Cmd+Shift+R on a Mac) so the browser loads the new panel
+   script.
 
-Steps:
-
-1. Open **Settings → Marketplace** or HACS
-2. Update Ford Triplog
-3. Restart Home Assistant
-
-Existing trips, charging sessions and statistics are preserved automatically.
-
----
-
-# Migration
-
-Ford Triplog automatically migrates stored data when upgrading to newer versions.
-
-No manual migration is required.
-
-If a migration cannot be completed safely, the integration preserves the existing data and reports the problem in the Home Assistant log.
-
----
-
-# Verifying the Installation
-
-After setup you should see:
-
-- Ford Triplog device
-- Trip sensors
-- Charging sensors
-- Statistics sensors
-
-The integration will automatically start recording new trips and charging sessions.
-
-No further configuration is required.
+Back up `/config/.storage/sunrise_ford_triplog/` before updating.
 
 ---
 
@@ -303,38 +101,16 @@ No further configuration is required.
 
 ## Integration not found
 
-Verify:
-
-- The Marketplace (Home Assistant 2026.11 or newer) or HACS is available.
-- Home Assistant has been restarted after installation.
-
----
+- Check that the custom repository was added with type **Integration**.
+- Restart Home Assistant after downloading.
 
 ## No trips are recorded
 
-Verify that:
+Check that:
 
-- the tracker updates correctly
+- the tracker updates while driving
 - the ignition entity changes state
 - the odometer increases while driving
-- the SOC sensor reports valid values
 
----
-
-## Charging sessions are not detected
-
-Verify:
-
-- SOC updates while charging
-- the charging database has been downloaded (optional)
-- charging locations are configured correctly if using custom locations
-
----
-
-## Need More Help?
-
-See:
-
-- [Configuration](configuration.md)
-- [Troubleshooting](troubleshooting.md)
-- [FAQ](faq.md)
+See also [Configuration](configuration.md), [Troubleshooting](troubleshooting.md)
+and the [FAQ](faq.md).

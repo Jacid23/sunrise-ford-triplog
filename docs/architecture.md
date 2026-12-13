@@ -1,9 +1,9 @@
 # Architecture
 
-Ford Triplog is a local-first Home Assistant custom integration for automatic
+Sunrise Ford Triplog is a local-first Home Assistant custom integration for automatic
 Trip, charging, Journey and route history.
 
-Ford Triplog remains Ford-focused. Version 2.7 uses the entity-based
+Sunrise Ford Triplog remains Ford-focused. Version 2.7 uses the entity-based
 multi-vehicle architecture introduced in 2.5 and extends it with vehicle-scoped
 cost/TCO, document, warranty and configuration-recovery data. Ford Connect is the recommended source for Ford
 vehicles. Compatible FordPass entities and other Home Assistant vehicle data
@@ -15,7 +15,7 @@ All persistent Triplog data is stored locally inside Home Assistant.
 
 # Design Goals
 
-Ford Triplog is designed around the following principles:
+Sunrise Ford Triplog is designed around the following principles:
 
 - Local-first
 - Privacy-conscious
@@ -66,7 +66,7 @@ Ford Triplog is designed around the following principles:
         Vehicle selector / History / TCO / Sensors
 ```
 
-Ford Triplog 2.6 keeps one shared dashboard entity set. Additional vehicle
+Sunrise Ford Triplog 2.6 keeps one shared dashboard entity set. Additional vehicle
 ConfigEntries provide independent vehicle runtimes and data sources instead of
 duplicating the complete public sensor set for every vehicle.
 
@@ -91,7 +91,7 @@ No database migration is required. Persistent vehicle IDs and all associated rec
 Each configured vehicle receives its own Home Assistant ConfigEntry and a
 stable internal `vehicle_id`.
 
-Where the source integration exposes enough registry metadata, Ford Triplog can
+Where the source integration exposes enough registry metadata, Sunrise Ford Triplog can
 discover vehicle identity information such as:
 
 - VIN
@@ -121,7 +121,7 @@ Existing pre-2.5 data is migrated to the original vehicle automatically.
 
 # Shared Vehicle Context
 
-Ford Triplog exposes one shared **Vehicle** selector for dashboard and History
+Sunrise Ford Triplog exposes one shared **Vehicle** selector for dashboard and History
 context.
 
 Changing the selected vehicle switches the data shown by the shared Ford
@@ -152,7 +152,7 @@ changes. Depending on the configured source, this can include:
 - Charging state
 - Last Charge information
 
-For supported Ford Connect/FordPass devices, Ford Triplog can also discover a
+For supported Ford Connect/FordPass devices, Sunrise Ford Triplog can also discover a
 physical EV plug-state entity automatically from the same Home Assistant
 device. This source is runtime-only and is not exposed as a manual
 configuration field.
@@ -215,7 +215,7 @@ snapshot.
 A phone tracker is only a valid vehicle route source while the phone is
 actually travelling with the vehicle.
 
-Ford Triplog therefore compares the auxiliary Route Tracker with vehicle
+Sunrise Ford Triplog therefore compares the auxiliary Route Tracker with vehicle
 GPS before accepting the completed route.
 
 When both sources differ by more than 250 m:
@@ -278,7 +278,7 @@ caused by preconditioning or battery management.
 
 An explicit physical disconnect ends the session.
 
-If plug-state support is unavailable, Ford Triplog retains the established
+If plug-state support is unavailable, Sunrise Ford Triplog retains the established
 charging-state lifecycle for that vehicle source.
 
 ---
@@ -331,7 +331,7 @@ locations can be retained for later manual assignment.
 
 ## Storage Manager
 
-Ford Triplog 2.6 uses SQLite as the sole productive Triplog datastore.
+Sunrise Ford Triplog 2.6 uses SQLite as the sole productive Triplog datastore.
 
 The JSON/SQLite transition from 2.1/2.2 was completed in 2.3. Legacy JSON data
 is retained only as a migration/import source where applicable.
@@ -362,14 +362,14 @@ Home charging tariff periods are stored centrally in SQLite so the same tariff
 table does not need to be duplicated across vehicle ConfigEntries.
 
 Receipt files themselves remain on the Home Assistant filesystem; their
-metadata and record links are stored by Ford Triplog.
+metadata and record links are stored by Sunrise Ford Triplog.
 
 ---
 
 ## Receipt Management
 
 Receipt management stores documents locally and links their metadata to the
-corresponding Ford Triplog record.
+corresponding Sunrise Ford Triplog record.
 
 Receipts can be associated with:
 
@@ -422,7 +422,7 @@ Warranty data is stored per vehicle for the vehicle, EV components and HV batter
 
 ## Export
 
-Ford Triplog can export stored history through the Home Assistant options flow.
+Sunrise Ford Triplog can export stored history through the Home Assistant options flow.
 
 Supported exports include:
 
@@ -439,7 +439,7 @@ SQLite data.
 
 ## Maintenance Operations
 
-Ford Triplog includes guarded maintenance operations for stored history.
+Sunrise Ford Triplog includes guarded maintenance operations for stored history.
 
 Examples include:
 
@@ -557,7 +557,7 @@ ConfigEntry later missing
           ↓
 Stored vehicle + snapshot preserved
           ↓
-Add Integration → Ford Triplog
+Add Integration → Sunrise Ford Triplog
           ↓
 Recover vehicle configuration
           ↓
@@ -570,7 +570,7 @@ The snapshot is a recovery template only. Normal runtime reads the Home Assistan
 
 # Local Storage
 
-Ford Triplog stores its persistent history locally inside Home Assistant.
+Sunrise Ford Triplog stores its persistent history locally inside Home Assistant.
 
 Typical SQLite-backed data includes:
 
@@ -611,11 +611,11 @@ Recovery is designed to survive situations such as:
 - System reboot
 - Power failure
 - Temporary vehicle-source outage
-- Loss of a Ford Triplog vehicle ConfigEntry while the Triplog database remains available
+- Loss of a Sunrise Ford Triplog vehicle ConfigEntry while the Triplog database remains available
 
 Runtime recovery includes vehicle-scoped restoration of active Trip/charging/Journey state and route snapshots where available.
 
-2.6 adds **configuration recovery** as a separate layer. After a vehicle ConfigEntry completes setup successfully, Ford Triplog stores a known-good snapshot of its data/options in SQLite. If that vehicle later has no matching ConfigEntry, the vehicle row is preserved and the normal setup flow offers to recreate the ConfigEntry from the snapshot.
+2.6 adds **configuration recovery** as a separate layer. After a vehicle ConfigEntry completes setup successfully, Sunrise Ford Triplog stores a known-good snapshot of its data/options in SQLite. If that vehicle later has no matching ConfigEntry, the vehicle row is preserved and the normal setup flow offers to recreate the ConfigEntry from the snapshot.
 
 The recovery snapshot is deliberately not the live source of truth. Home Assistant ConfigEntry data/options remain authoritative during normal operation. Shared home tariffs are excluded because they already live in central SQLite master data, and the Ford physical plug entity is rediscovered at runtime.
 
@@ -656,7 +656,7 @@ The resulting Trip is then assigned to the vehicle's Journey.
 
 # Performance
 
-Ford Triplog is designed for low runtime overhead.
+Sunrise Ford Triplog is designed for low runtime overhead.
 
 Characteristics include:
 
@@ -674,7 +674,7 @@ Characteristics include:
 # Privacy and External Communication
 
 Trip, charging, Journey, Route, statistics and cost data is stored locally in
-Home Assistant. Ford Triplog does not use a separate Triplog cloud backend.
+Home Assistant. Sunrise Ford Triplog does not use a separate Triplog cloud backend.
 
 External communication can still occur when a configured feature requires it:
 

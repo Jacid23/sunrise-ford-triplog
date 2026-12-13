@@ -1,7 +1,7 @@
 🏆 Top-Startorte & Ziele
 
-  {% set departures = state_attr('sensor.garage_ford_triplog', 'top_departures') or [] %}
-  {% set destinations = state_attr('sensor.garage_ford_triplog', 'top_destinations') or [] %}
+  {% set departures = state_attr('sensor.garage_sunrise_ford_triplog', 'top_departures') or [] %}
+  {% set destinations = state_attr('sensor.garage_sunrise_ford_triplog', 'top_destinations') or [] %}
 
   ### Abfahrten
 

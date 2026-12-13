@@ -3,7 +3,7 @@ import importlib.util
 from pathlib import Path
 import unittest
 
-MODULE = Path(__file__).resolve().parents[1] / "custom_components" / "ford_triplog" / "expense_receipt_parser.py"
+MODULE = Path(__file__).resolve().parents[1] / "custom_components" / "sunrise_ford_triplog" / "expense_receipt_parser.py"
 SPEC = importlib.util.spec_from_file_location("expense_receipt_parser", MODULE)
 PARSER = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(PARSER)

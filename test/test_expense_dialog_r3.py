@@ -5,7 +5,7 @@ import importlib.util
 from pathlib import Path
 import unittest
 
-HELPER = Path(__file__).resolve().parents[1] / "custom_components" / "ford_triplog" / "expense_dialog.py"
+HELPER = Path(__file__).resolve().parents[1] / "custom_components" / "sunrise_ford_triplog" / "expense_dialog.py"
 spec = importlib.util.spec_from_file_location("expense_dialog", HELPER)
 dialogs = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(dialogs)

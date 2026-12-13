@@ -1,7 +1,7 @@
-# Ford Triplog – Starter Dashboard (Home Assistant, Standardkarten)
+# Sunrise Ford Triplog – Starter Dashboard (Home Assistant, Standardkarten)
 # In einem neuen Dashboard: Raw-Konfigurationseditor -> gesamten Inhalt einfügen.
 # WICHTIG: Alle Entity-IDs mit MEIN_... und die beiden garage_... IDs anpassen.
-title: Ford Triplog
+title: Sunrise Ford Triplog
 views:
   - title: Übersicht
     path: ford-triplog
@@ -12,7 +12,7 @@ views:
         show_header_toggle: false
         entities:
           # Diese drei Werte kommen üblicherweise aus der Fahrzeug-Integration,
-          # nicht zwingend aus Ford Triplog. Entity-IDs ersetzen.
+          # nicht zwingend aus Sunrise Ford Triplog. Entity-IDs ersetzen.
           - entity: sensor.MEIN_AUTO_BATTERIESTAND
             name: Batteriestand
           - entity: sensor.MEIN_AUTO_REICHWEITE
@@ -23,7 +23,7 @@ views:
       - type: markdown
         title: Letzte Ladung
         content: |-
-          {% set s = 'sensor.garage_ford_triplog_letzter_ladevorgang' %}
+          {% set s = 'sensor.garage_sunrise_ford_triplog_letzter_ladevorgang' %}
           {% if states(s) in ['unknown', 'unavailable'] and state_attr(s, 'cost_total') is none %}
           Keine Ladedaten vorhanden. Bitte die Entity-ID prüfen.
           {% else %}
@@ -48,7 +48,7 @@ views:
       - type: markdown
         title: Ladehistorie – ausgewählter Tag
         content: |-
-          {% set s = 'sensor.garage_ford_triplog_charging_history' %}
+          {% set s = 'sensor.garage_sunrise_ford_triplog_charging_history' %}
           {% set charges = state_attr(s, 'charges') or [] %}
           {% set c = state_attr(s, 'currency') or '' %}
           **Ladevorgänge:** {{ state_attr(s, 'charge_count') | int(0) }}
@@ -68,7 +68,7 @@ views:
       - type: markdown
         title: Letzte Tour
         content: |-
-          {% set s = 'sensor.garage_ford_triplog_letzte_tour_ubersicht' %}
+          {% set s = 'sensor.garage_sunrise_ford_triplog_letzte_tour_ubersicht' %}
           {% set d = state_attr(s, 'distance_km') %}
           {% set duration = state_attr(s, 'total_duration') %}
           {% set energy = state_attr(s, 'energy_used_kwh') %}

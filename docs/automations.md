@@ -1,6 +1,6 @@
 # Automations
 
-Ford Triplog provides native Home Assistant sensors that can be used in automations.
+Sunrise Ford Triplog provides native Home Assistant sensors that can be used in automations.
 
 This page contains several practical examples that can be adapted to your own setup.
 
@@ -14,15 +14,15 @@ Receive a notification whenever a trip is completed.
 alias: Ford Trip Completed
 trigger:
   - platform: state
-    entity_id: sensor.ford_triplog_last_distance
+    entity_id: sensor.sunrise_ford_triplog_last_distance
 action:
   - service: notify.mobile_app_phone
     data:
       title: Trip Completed
       message: >
-        Distance: {{ states('sensor.ford_triplog_last_distance') }} km
+        Distance: {{ states('sensor.sunrise_ford_triplog_last_distance') }} km
 
-        Consumption: {{ states('sensor.ford_triplog_last_consumption') }} kWh/100 km
+        Consumption: {{ states('sensor.sunrise_ford_triplog_last_consumption') }} kWh/100 km
 ```
 
 ---
@@ -35,18 +35,18 @@ Notify when a charging session is completed.
 alias: Charging Finished
 trigger:
   - platform: state
-    entity_id: sensor.ford_triplog_last_charge_end_time
+    entity_id: sensor.sunrise_ford_triplog_last_charge_end_time
 action:
   - service: notify.mobile_app_phone
     data:
       title: Charging Finished
       message: >
         Battery:
-        {{ states('sensor.ford_triplog_last_charge_start_soc') }}%
+        {{ states('sensor.sunrise_ford_triplog_last_charge_start_soc') }}%
 
         →
 
-        {{ states('sensor.ford_triplog_last_charge_end_soc') }}%
+        {{ states('sensor.sunrise_ford_triplog_last_charge_end_soc') }}%
 ```
 
 ---
@@ -59,17 +59,17 @@ Warn if the latest trip exceeded a defined consumption.
 alias: High Consumption
 trigger:
   - platform: state
-    entity_id: sensor.ford_triplog_last_consumption
+    entity_id: sensor.sunrise_ford_triplog_last_consumption
 condition:
   - condition: numeric_state
-    entity_id: sensor.ford_triplog_last_consumption
+    entity_id: sensor.sunrise_ford_triplog_last_consumption
     above: 22
 action:
   - service: notify.mobile_app_phone
     data:
       message: >
         High consumption detected:
-        {{ states('sensor.ford_triplog_last_consumption') }}
+        {{ states('sensor.sunrise_ford_triplog_last_consumption') }}
         kWh/100 km
 ```
 
@@ -94,10 +94,10 @@ action:
       title: Weekly Statistics
       message: >
         Trips:
-        {{ states('sensor.ford_triplog_trip_count') }}
+        {{ states('sensor.sunrise_ford_triplog_trip_count') }}
 
         Distance:
-        {{ states('sensor.ford_triplog_total_distance') }} km
+        {{ states('sensor.sunrise_ford_triplog_total_distance') }} km
 ```
 
 ---
@@ -131,12 +131,12 @@ Notify when a public charging session has finished.
 alias: Charging Station Notification
 trigger:
   - platform: state
-    entity_id: sensor.ford_triplog_last_charge_end_time
+    entity_id: sensor.sunrise_ford_triplog_last_charge_end_time
 
 condition:
   - condition: template
     value_template: >
-      {{ states('sensor.ford_triplog_last_charging_station')
+      {{ states('sensor.sunrise_ford_triplog_last_charging_station')
          not in ['unknown','unavailable',''] }}
 
 action:
@@ -144,12 +144,12 @@ action:
     data:
       title: Charging Completed
       message: >
-        {{ states('sensor.ford_triplog_last_charging_station') }}
+        {{ states('sensor.sunrise_ford_triplog_last_charging_station') }}
 
         Battery:
-        {{ states('sensor.ford_triplog_last_charge_start_soc') }}%
+        {{ states('sensor.sunrise_ford_triplog_last_charge_start_soc') }}%
         →
-        {{ states('sensor.ford_triplog_last_charge_end_soc') }}%
+        {{ states('sensor.sunrise_ford_triplog_last_charge_end_soc') }}%
 ```
 
 
@@ -161,13 +161,13 @@ Add every completed trip to the Home Assistant Logbook.
 alias: Log Last Trip
 trigger:
   - platform: state
-    entity_id: sensor.ford_triplog_last_end_time
+    entity_id: sensor.sunrise_ford_triplog_last_end_time
 action:
   - service: logbook.log
     data:
-      name: Ford Triplog
+      name: Sunrise Ford Triplog
       message: >
-        {{ states('sensor.ford_triplog_last_distance') }} km completed.
+        {{ states('sensor.sunrise_ford_triplog_last_distance') }} km completed.
 ```
 
 ---
@@ -180,7 +180,7 @@ Announce the end of a charging session on a media player.
 alias: Charging Voice Notification
 trigger:
   - platform: state
-    entity_id: sensor.ford_triplog_last_charge_end_time
+    entity_id: sensor.sunrise_ford_triplog_last_charge_end_time
 action:
   - service: tts.speak
     target:
@@ -194,7 +194,7 @@ action:
 
 # Ideas
 
-Ford Triplog sensors can be used for many other automations, including:
+Sunrise Ford Triplog sensors can be used for many other automations, including:
 
 - Notify when arriving home
 - Notify after long trips
@@ -210,7 +210,7 @@ Ford Triplog sensors can be used for many other automations, including:
 # Tips
 
 > [!TIP]
-> Ford Triplog exposes standard Home Assistant entities.
+> Sunrise Ford Triplog exposes standard Home Assistant entities.
 
 This means every sensor can be used with:
 
@@ -227,6 +227,6 @@ No additional integration is required.
 
 # Next Step
 
-Learn how Ford Triplog stores trips and charging sessions.
+Learn how Sunrise Ford Triplog stores trips and charging sessions.
 
 ➡ **[Storage](storage.md)**

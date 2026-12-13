@@ -1,6 +1,6 @@
 # Storage
 
-Ford Triplog stores all data locally inside your Home Assistant installation.
+Sunrise Ford Triplog stores all data locally inside your Home Assistant installation.
 
 No external database server is required.
 
@@ -10,7 +10,7 @@ No trip history, charging history or statistics are uploaded to cloud services.
 
 # Storage Philosophy
 
-Ford Triplog follows a simple design philosophy:
+Sunrise Ford Triplog follows a simple design philosophy:
 
 - Local-first
 - Reliable recovery
@@ -19,13 +19,13 @@ Ford Triplog follows a simple design philosophy:
 - Automatic migration
 - Backend-neutral access
 
-Ford Triplog 2.1 introduced SQLite alongside the existing JSON storage. Ford Triplog 2.2 continues the parallel JSON/SQLite validation phase.
+Sunrise Ford Triplog 2.1 introduced SQLite alongside the existing JSON storage. Sunrise Ford Triplog 2.2 continues the parallel JSON/SQLite validation phase.
 
 ---
 
 # Storage Location
 
-Ford Triplog stores its persistent files locally inside the Home Assistant configuration and storage area.
+Sunrise Ford Triplog stores its persistent files locally inside the Home Assistant configuration and storage area.
 
 The exact files depend on the enabled features and storage backend. The integration manages these locations automatically; manual file handling is not required.
 
@@ -33,7 +33,7 @@ The exact files depend on the enabled features and storage backend. The integrat
 
 # Stored Data
 
-Ford Triplog maintains several independent local data sets.
+Sunrise Ford Triplog maintains several independent local data sets.
 
 Typical data includes:
 
@@ -56,11 +56,11 @@ The Storage Manager provides a backend-neutral interface so higher-level compone
 
 # Storage Backends
 
-Ford Triplog 2.2 supports JSON and SQLite as local read backends.
+Sunrise Ford Triplog 2.2 supports JSON and SQLite as local read backends.
 
 JSON remains the default read backend after upgrading. Existing users are not switched automatically to SQLite.
 
-SQLite can be selected explicitly in the Ford Triplog settings. Changing the selected read backend reloads the integration.
+SQLite can be selected explicitly in the Sunrise Ford Triplog settings. Changing the selected read backend reloads the integration.
 
 During the 2.2 transition phase:
 
@@ -181,7 +181,7 @@ Multiple receipts can be linked to the same record. Charging receipts can option
 
 # CSV Exports
 
-Ford Triplog 2.2 can generate CSV exports for Trips, Journeys and charging sessions.
+Sunrise Ford Triplog 2.2 can generate CSV exports for Trips, Journeys and charging sessions.
 
 Export data is read through the Storage Manager so it works independently of the selected JSON or SQLite read backend.
 
@@ -191,7 +191,7 @@ Generated files remain local until explicitly downloaded through Home Assistant.
 
 # Automatic Saving
 
-Ford Triplog automatically saves data whenever necessary.
+Sunrise Ford Triplog automatically saves data whenever necessary.
 
 Examples include:
 
@@ -207,7 +207,7 @@ No manual save operation is required.
 
 # Recovery
 
-Ford Triplog is designed to recover automatically after unexpected interruptions.
+Sunrise Ford Triplog is designed to recover automatically after unexpected interruptions.
 
 Examples:
 
@@ -236,7 +236,7 @@ No manual intervention is normally required.
 
 # Backup
 
-All Ford Triplog data is included in normal Home Assistant backups.
+All Sunrise Ford Triplog data is included in normal Home Assistant backups.
 
 Recommended backup methods:
 
@@ -259,7 +259,7 @@ After restoring a Home Assistant backup:
 - Charging locations are restored.
 - Configuration is restored.
 
-Ford Triplog resumes operation automatically.
+Sunrise Ford Triplog resumes operation automatically.
 
 ---
 
@@ -288,7 +288,7 @@ Statistics are maintained efficiently during normal operation. Backend-neutral a
 
 All stored information remains inside your Home Assistant installation.
 
-Ford Triplog never uploads:
+Sunrise Ford Triplog never uploads:
 
 - Trips
 - Charging sessions
@@ -306,9 +306,9 @@ Only the communication already performed by the FordPass integration is required
 
 Manual editing is not recommended.
 
-Ford Triplog 2.2 may store related information in both JSON and SQLite. Editing one backend directly can therefore create inconsistencies between the mirrored data sets.
+Sunrise Ford Triplog 2.2 may store related information in both JSON and SQLite. Editing one backend directly can therefore create inconsistencies between the mirrored data sets.
 
-Use the Ford Triplog configuration and maintenance functions whenever possible.
+Use the Sunrise Ford Triplog configuration and maintenance functions whenever possible.
 
 ---
 
@@ -324,7 +324,7 @@ Storage migrations preserve existing data whenever possible.
 
 Not directly.
 
-Ford Triplog uses Home Assistant's configuration directory.
+Sunrise Ford Triplog uses Home Assistant's configuration directory.
 
 If the Home Assistant configuration is moved, the storage directory moves with it.
 
@@ -334,4 +334,4 @@ If the Home Assistant configuration is moved, the storage directory moves with i
 
 No.
 
-SQLite is embedded locally and requires no separate server. Ford Triplog 2.2 continues to support JSON alongside SQLite during the storage transition.
+SQLite is embedded locally and requires no separate server. Sunrise Ford Triplog 2.2 continues to support JSON alongside SQLite during the storage transition.

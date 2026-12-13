@@ -10,7 +10,7 @@ from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-COMPONENT = ROOT / "custom_components" / "ford_triplog"
+COMPONENT = ROOT / "custom_components" / "sunrise_ford_triplog"
 
 
 def load_helper(name, filename):
