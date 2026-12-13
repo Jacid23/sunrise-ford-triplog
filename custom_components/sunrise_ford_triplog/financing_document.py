@@ -139,7 +139,7 @@ class FordTriplogFinancingDocumentStorage:
                 # The original display name was stored only in the DB linkage
                 # in early builds. If that linkage was lost, use a stable
                 # descriptive name rather than exposing the generated filename.
-                display_name = f"Leasingvertrag{candidate.suffix.lower()}"
+                display_name = f"Lease contract{candidate.suffix.lower()}"
                 conn.execute(
                     "UPDATE vehicle_financing SET document_filename=?, document_original_name=?, updated_at=? WHERE financing_id=?",
                     (candidate.name, display_name, time.strftime("%Y-%m-%dT%H:%M:%S%z"), int(financing_id)),

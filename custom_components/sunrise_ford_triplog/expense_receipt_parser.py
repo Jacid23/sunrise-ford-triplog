@@ -279,10 +279,12 @@ def _readable_description(parts: list[str]) -> str | None:
     if not parts:
         return None
     if len(parts) == 1:
-        return parts[0]
-    if len(parts) == 2:
-        return " und ".join(parts)
-    return ", ".join(parts[:-1]) + " und " + parts[-1]
+        text = parts[0]
+    elif len(parts) == 2:
+        text = " and ".join(parts)
+    else:
+        text = ", ".join(parts[:-1]) + " and " + parts[-1]
+    return text[:1].upper() + text[1:]
 
 
 def _guess_description(lines: list[str], expense_group: str | None, category: str | None) -> str | None:
@@ -291,22 +293,22 @@ def _guess_description(lines: list[str], expense_group: str | None, category: st
     if category == "tires" and expense_group == "maintenance":
         parts: list[str] = []
         if re.search(r"\breifen\s+wechseln\b|\breifenwechsel\b|\bradwechsel\b|\breifenmontage\b",body,re.I):
-            parts.append("Reifenwechsel")
+            parts.append("tyre change")
         if re.search(r"\bauswucht\w*",body,re.I):
-            parts.append("Auswuchten")
+            parts.append("wheel balancing")
         if re.search(r"\breifen(?:ein)?lagerung\b|\breifen\s+einlagern\b",body,re.I):
-            parts.append("Reifeneinlagerung")
-        return _readable_description(parts) or "Reifen / Räder"
+            parts.append("tyre storage")
+        return _readable_description(parts) or "Tyres / wheels"
     if category == "vignette":
         return "Vignette"
     if category == "road_toll":
-        return "Strassenmaut"
+        return "Road toll"
     if category == "tunnel_pass":
-        return "Tunnel-/Passgebühr"
+        return "Tunnel / mountain pass toll"
     if category == "service" and re.search(r"\b(?:service|wartung|inspektion)\b",body,re.I):
-        return "Service / Wartung"
+        return "Service / maintenance"
     if category == "repair":
-        return "Reparatur"
+        return "Repair"
     return None
 
 

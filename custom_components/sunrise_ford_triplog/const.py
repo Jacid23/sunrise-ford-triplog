@@ -18,8 +18,8 @@ from typing import Final
 DOMAIN: Final = "sunrise_ford_triplog"
 NAME: Final = "Sunrise Ford Triplog"
 GENERATOR: Final = "Sunrise Ford Triplog"
-VERSION: Final = "3.0.0"
-BUILD: Final = "30001"
+VERSION: Final = "3.0.1"
+BUILD: Final = "30101"
 
 #
 # Storage

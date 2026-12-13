@@ -41,7 +41,7 @@ class VehicleExpenseReceiptTests(unittest.TestCase):
         self.assertEqual(result["country"], "CH")
         self.assertEqual(result["odometer_km"], "12619")
         self.assertEqual(result["category"], "tires")
-        self.assertEqual(result["description"], "Reifenwechsel, Auswuchten und Reifeneinlagerung")
+        self.assertEqual(result["description"], "Tyre change, wheel balancing and tyre storage")
         self.assertEqual(result["receipt_registration"], "SZ 47118")
         self.assertEqual(result["receipt_vehicle_model"], "JAC E30X Electric")
 
@@ -68,7 +68,7 @@ class VehicleExpenseReceiptTests(unittest.TestCase):
         self.assertEqual(result["country"], "DE")
         self.assertEqual(result["category"], "service")
         self.assertEqual(result["odometer_km"], "20123")
-        self.assertEqual(result["description"], "Service / Wartung")
+        self.assertEqual(result["description"], "Service / maintenance")
         self.assertEqual(result["amount"], "120.00")
 
     def test_reparaturdatum_not_assumed_repair(self):

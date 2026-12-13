@@ -146,8 +146,8 @@ def extract_insurance_fields(raw_text: str, document_type: str = "insurance_poli
         # Main due date: day/month may be recurring and has no meaningful year.
         m=re.search(r"Pr[aä]mie\s+f[aä]llig\s+am\s*:\s*(\d{1,2})\.(\d{1,2})\.", flat, re.I)
         if m:
-            out["notes"]=(f"Hauptfälligkeit: {int(m.group(1)):02d}.{int(m.group(2)):02d}.; "
-                          + ("danach alle 6 Monate" if out["payment_frequency"]=="semiannual" else "gemäss Police"))
+            out["notes"]=(f"Main due date: {int(m.group(1)):02d}.{int(m.group(2)):02d}.; "
+                          + ("then every 6 months" if out["payment_frequency"]=="semiannual" else "as per policy"))
         return out
 
     # Invoice/other: retain a conservative dev27-style prefill. TCO will not use it.

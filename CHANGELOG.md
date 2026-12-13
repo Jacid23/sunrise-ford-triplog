@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.0.1 (build 30101)
+
+### Fixed
+- Text that was hard-coded in German now follows the Home Assistant language (English, German or Polish): the Insurance TCO, Road tax TCO and Cost history sensor names, place icons and categories, place actions, insurance document types and payment frequencies, warranty and vehicle document labels, route export choices, contract OCR notices and the vehicle-source outage notification.
+- Texts written into records are English: recognized expense descriptions, insurance due-date notes, the insurance import note on stored documents and fallback document names.
+- Vehicle document lists show readable document types instead of internal codes.
+
 ## 3.0.0 (Sunrise Ford Triplog, build 30001)
 
 First release of Sunrise Ford Triplog, a personal fork of Ford Triplog 2.8.0.

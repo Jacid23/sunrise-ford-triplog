@@ -281,7 +281,7 @@ class FordTriplogInsuranceTCOSensor(SensorEntity):
     """Monthly insurance TCO for the currently selected vehicle."""
 
     _attr_has_entity_name = True
-    _attr_name = "Versicherung TCO"
+    _attr_translation_key = "insurance_tco"
     # Keep the original dev31 unique ID so HA reuses the existing registry row.
     _attr_unique_id = "ford_triplog_vehicle_insurance"
     _attr_icon = "mdi:shield-car"
@@ -407,7 +407,7 @@ class FordTriplogRoadTaxTCOSensor(SensorEntity):
     """Monthly road-tax TCO for the currently selected vehicle."""
 
     _attr_has_entity_name = True
-    _attr_name = "Strassensteuer TCO"
+    _attr_translation_key = "road_tax_tco"
     _attr_unique_id = "ford_triplog_vehicle_road_tax"
     _attr_icon = "mdi:car-cog"
     _attr_native_unit_of_measurement = None
@@ -582,7 +582,7 @@ class FordTriplogFinancingTCOSensor(SensorEntity):
                         path = f"/api/sunrise_ford_triplog/financing/{int(financing_id)}/documents/main"
                         contract['documents'].append({
                             'document_id': 'main',
-                            'name': row.get('document_original_name') or 'Vertrag',
+                            'name': row.get('document_original_name') or 'Contract',
                             'type': 'contract',
                             'url': async_sign_path(self.hass, path, timedelta(minutes=30), use_content_user=True),
                         })
@@ -614,7 +614,7 @@ class FordTriplogCostHistorySensor(SensorEntity):
     """Individual vehicle expenses, newest first, including receipt links."""
 
     _attr_has_entity_name = True
-    _attr_name = "Kostenhistorie"
+    _attr_translation_key = "cost_history"
     _attr_unique_id = "ford_triplog_cost_history"
     _attr_icon = "mdi:receipt-text-clock"
     _attr_should_poll = True
@@ -939,7 +939,7 @@ class FordTriplogVehicleDetailsSensor(SensorEntity):
 
         first_registration = details.get("first_registration")
         labels = {
-            "vehicle": "Fahrzeuggarantie",
+            "vehicle": "Vehicle warranty",
         }
         warranty_attrs: dict[str, Any] = {}
         for kind, label in labels.items():

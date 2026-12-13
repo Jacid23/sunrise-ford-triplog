@@ -1232,6 +1232,12 @@
       },
       "cost_overview_tco": {
         "name": "Przegląd kosztów TCO"
+      },
+      "road_tax_tco": {
+        "name": "Podatek drogowy TCO"
+      },
+      "cost_history": {
+        "name": "Historia kosztów"
       }
     },
     "binary_sensor": {
@@ -1288,6 +1294,50 @@
     "export_from": "od {date}",
     "export_until": "do {date}",
     "export_range": "{start}–{end}",
-    "receipt_delete": "Usuń paragon"
+    "receipt_delete": "Usuń paragon",
+    "place_icon_none": "Brak ikony",
+    "place_icon_work": "Praca",
+    "place_icon_office": "Biuro",
+    "place_icon_shopping": "Zakupy",
+    "place_icon_store": "Sklep",
+    "place_icon_restaurant": "Restauracja",
+    "place_icon_cafe": "Kawiarnia",
+    "place_icon_customer": "Klient",
+    "place_icon_home": "Dom",
+    "place_icon_leisure": "Czas wolny",
+    "place_icon_sport": "Sport",
+    "place_icon_parking": "Parking",
+    "place_icon_overnight": "Nocleg",
+    "place_icon_other": "Inne miejsce",
+    "place_category_family": "Rodzina",
+    "place_action_save": "Zapisz",
+    "place_action_delete": "Usuń",
+    "place_action_back": "Wstecz",
+    "route_export_gps_points": "{count} punktów GPS",
+    "route_export_routes": "{count} tras",
+    "route_export_none": "Brak zapisanych tras",
+    "contract_ocr_enabled": "OCR włączone – rozpoznane wartości zostaną zaproponowane.",
+    "contract_ocr_disabled": "OCR jest wyłączone – umowa zostanie zapisana, a wartości należy wprowadzić ręcznie.",
+    "financing_main_contract": "Umowa główna",
+    "insurance_import_note": "Import ubezpieczenia",
+    "insurance_doc_policy": "Polisa",
+    "insurance_doc_invoice": "Faktura za składkę",
+    "insurance_doc_other": "Inny dokument ubezpieczeniowy",
+    "frequency_monthly": "Miesięcznie",
+    "frequency_quarterly": "Kwartalnie",
+    "frequency_semiannual": "Półrocznie",
+    "frequency_annual": "Rocznie",
+    "frequency_single": "Jednorazowo",
+    "frequency_individual": "Indywidualnie",
+    "warranty_vehicle": "Pojazd",
+    "warranty_end_pending": "obliczana na podstawie pierwszej rejestracji + lat",
+    "value_not_stored": "nie zapisano",
+    "doc_registration": "Dowód rejestracyjny",
+    "doc_warranty_proof": "Dowód gwarancji",
+    "doc_warranty_terms": "Warunki gwarancji",
+    "doc_service": "Dokument serwisowy",
+    "doc_other": "Inne",
+    "vehicle_source_unavailable_title": "Sunrise Ford Triplog – źródło danych pojazdu niedostępne",
+    "vehicle_source_unavailable_message": "Skonfigurowane źródło danych pojazdu jest niedostępne od ponad {minutes} minut. Sprawdź integrację pojazdu lub jej autoryzację."
   }
 }

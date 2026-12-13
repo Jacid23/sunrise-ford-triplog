@@ -1241,6 +1241,12 @@
       },
       "cost_overview_tco": {
         "name": "TCO cost overview"
+      },
+      "road_tax_tco": {
+        "name": "Road tax TCO"
+      },
+      "cost_history": {
+        "name": "Cost history"
       }
     },
     "binary_sensor": {
@@ -1297,6 +1303,50 @@
     "receipt_text_none": "No text detected.",
     "receipt_upload_ocr_disabled": "disabled – receipt will only be stored",
     "receipt_upload_ocr_enabled": "enabled – receipt will be analyzed automatically",
-    "selection_back": "← Back"
+    "selection_back": "← Back",
+    "place_icon_none": "No icon",
+    "place_icon_work": "Work",
+    "place_icon_office": "Office",
+    "place_icon_shopping": "Shopping",
+    "place_icon_store": "Store",
+    "place_icon_restaurant": "Restaurant",
+    "place_icon_cafe": "Café",
+    "place_icon_customer": "Customer",
+    "place_icon_home": "Home",
+    "place_icon_leisure": "Leisure",
+    "place_icon_sport": "Sport",
+    "place_icon_parking": "Parking",
+    "place_icon_overnight": "Overnight stay",
+    "place_icon_other": "Other place",
+    "place_category_family": "Family",
+    "place_action_save": "Save",
+    "place_action_delete": "Delete",
+    "place_action_back": "Back",
+    "route_export_gps_points": "{count} GPS points",
+    "route_export_routes": "{count} routes",
+    "route_export_none": "No stored routes available",
+    "contract_ocr_enabled": "OCR enabled – detected values are suggested.",
+    "contract_ocr_disabled": "OCR is disabled – the contract is saved and the values are entered manually.",
+    "financing_main_contract": "Main contract",
+    "insurance_import_note": "Insurance import",
+    "insurance_doc_policy": "Policy",
+    "insurance_doc_invoice": "Premium invoice",
+    "insurance_doc_other": "Other insurance document",
+    "frequency_monthly": "Monthly",
+    "frequency_quarterly": "Quarterly",
+    "frequency_semiannual": "Semi-annually",
+    "frequency_annual": "Annually",
+    "frequency_single": "One-time",
+    "frequency_individual": "Custom",
+    "warranty_vehicle": "Vehicle",
+    "warranty_end_pending": "calculated from first registration + years",
+    "value_not_stored": "not stored",
+    "doc_registration": "Registration document",
+    "doc_warranty_proof": "Warranty proof",
+    "doc_warranty_terms": "Warranty terms",
+    "doc_service": "Service / maintenance document",
+    "doc_other": "Other",
+    "vehicle_source_unavailable_title": "Sunrise Ford Triplog – vehicle data source unavailable",
+    "vehicle_source_unavailable_message": "The configured vehicle data source has been unavailable for more than {minutes} minutes. Please check the vehicle integration or its authorization."
   }
 }

@@ -16,6 +16,7 @@ from homeassistant.core import Event, HomeAssistant, State
 from homeassistant.components import persistent_notification
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.dispatcher import async_dispatcher_send
+from homeassistant.helpers.translation import async_get_translations
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
 
@@ -227,6 +228,29 @@ class FordTriplogCoordinator(DataUpdateCoordinator):
         self._evaluate_vehicle_source_health()
         self._schedule_coordinator_update(self.vehicle_state)
 
+    async def _async_notify_vehicle_source_unavailable(self, minutes: int) -> None:
+        """Create the vehicle-source outage notification in the HA language."""
+        translations = await async_get_translations(
+            self.hass, self.hass.config.language, "common", {DOMAIN}
+        )
+        prefix = f"component.{DOMAIN}.common."
+        title = translations.get(
+            prefix + "vehicle_source_unavailable_title",
+            "Sunrise Ford Triplog – vehicle data source unavailable",
+        )
+        message = translations.get(
+            prefix + "vehicle_source_unavailable_message",
+            "The configured vehicle data source has been unavailable for more "
+            "than {minutes} minutes. Please check the vehicle integration or "
+            "its authorization.",
+        )
+        persistent_notification.async_create(
+            self.hass,
+            message.replace("{minutes}", str(minutes)),
+            title=title,
+            notification_id=f"{DOMAIN}_vehicle_source_unavailable",
+        )
+
     def _evaluate_vehicle_source_health(self) -> None:
         """Update health state for the configured live vehicle source."""
 
@@ -292,16 +316,8 @@ class FordTriplogCoordinator(DataUpdateCoordinator):
                         1,
                         round(self.vehicle_source_unavailable_grace_seconds / 60),
                     )
-                    persistent_notification.async_create(
-                        self.hass,
-                        (
-                            "Die konfigurierte Fahrzeugdatenquelle ist seit "
-                            f"mehr als {minutes} Minuten nicht verfügbar. "
-                            "Bitte die Fahrzeug-Integration bzw. deren "
-                            "Autorisierung prüfen."
-                        ),
-                        title="Sunrise Ford Triplog – Fahrzeugdatenquelle nicht verfügbar",
-                        notification_id=f"{DOMAIN}_vehicle_source_unavailable",
+                    self.hass.async_create_task(
+                        self._async_notify_vehicle_source_unavailable(minutes)
                     )
                     self._vehicle_source_outage_notified = True
                     _LOGGER.info(

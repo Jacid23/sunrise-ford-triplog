@@ -154,22 +154,41 @@ USER_PLACE_ACTION_SAVE = "save"
 USER_PLACE_ACTION_DELETE = "delete"
 USER_PLACE_ACTION_BACK = "back"
 
-USER_PLACE_ICON_OPTIONS = [
-    selector.SelectOptionDict(value="", label="Kein Icon"),
-    selector.SelectOptionDict(value="mdi:briefcase", label="Arbeit"),
-    selector.SelectOptionDict(value="mdi:office-building", label="Büro"),
-    selector.SelectOptionDict(value="mdi:cart", label="Einkaufen"),
-    selector.SelectOptionDict(value="mdi:store", label="Geschäft"),
-    selector.SelectOptionDict(value="mdi:silverware-fork-knife", label="Restaurant"),
-    selector.SelectOptionDict(value="mdi:coffee", label="Café"),
-    selector.SelectOptionDict(value="mdi:account-tie", label="Kunde"),
-    selector.SelectOptionDict(value="mdi:home", label="Zuhause"),
-    selector.SelectOptionDict(value="mdi:walk", label="Freizeit"),
-    selector.SelectOptionDict(value="mdi:run", label="Sport"),
-    selector.SelectOptionDict(value="mdi:parking", label="Parken"),
-    selector.SelectOptionDict(value="mdi:bed", label="Übernachtung"),
-    selector.SelectOptionDict(value="mdi:map-marker", label="Sonstiger Ort"),
-]
+USER_PLACE_ICONS = (
+    ("", "place_icon_none"),
+    ("mdi:briefcase", "place_icon_work"),
+    ("mdi:office-building", "place_icon_office"),
+    ("mdi:cart", "place_icon_shopping"),
+    ("mdi:store", "place_icon_store"),
+    ("mdi:silverware-fork-knife", "place_icon_restaurant"),
+    ("mdi:coffee", "place_icon_cafe"),
+    ("mdi:account-tie", "place_icon_customer"),
+    ("mdi:home", "place_icon_home"),
+    ("mdi:walk", "place_icon_leisure"),
+    ("mdi:run", "place_icon_sport"),
+    ("mdi:parking", "place_icon_parking"),
+    ("mdi:bed", "place_icon_overnight"),
+    ("mdi:map-marker", "place_icon_other"),
+)
+USER_PLACE_CATEGORIES = (
+    "place_icon_work",
+    "place_icon_shopping",
+    "place_icon_leisure",
+    "place_icon_restaurant",
+    "place_icon_customer",
+    "place_category_family",
+    "place_icon_sport",
+    "place_icon_parking",
+    "place_icon_overnight",
+)
+
+
+def _user_place_icon_options(ui_text: dict[str, str]) -> list[selector.SelectOptionDict]:
+    """Return the translated icon choices for user-defined places."""
+    return [
+        selector.SelectOptionDict(value=icon, label=ui_text[key])
+        for icon, key in USER_PLACE_ICONS
+    ]
 
 CONF_PAUSE_SELECTION = "pause_selection"
 CONF_PAUSE_CATEGORY = "category"
@@ -296,7 +315,7 @@ class FordTriplogConfigFlow(
             return "Ford Connect"
         if normalized == "fordpass":
             return "FordPass"
-        return value or "Quelle"
+        return value or "Source"
 
     async def _async_create_vehicle_entry(
         self,
@@ -1078,6 +1097,48 @@ class FordTriplogOptionsFlow(OptionsFlow):
             "export_from": "from {date}",
             "export_until": "until {date}",
             "export_range": "{start} to {end}",
+            "place_icon_none": "No icon",
+            "place_icon_work": "Work",
+            "place_icon_office": "Office",
+            "place_icon_shopping": "Shopping",
+            "place_icon_store": "Store",
+            "place_icon_restaurant": "Restaurant",
+            "place_icon_cafe": "Café",
+            "place_icon_customer": "Customer",
+            "place_icon_home": "Home",
+            "place_icon_leisure": "Leisure",
+            "place_icon_sport": "Sport",
+            "place_icon_parking": "Parking",
+            "place_icon_overnight": "Overnight stay",
+            "place_icon_other": "Other place",
+            "place_category_family": "Family",
+            "place_action_save": "Save",
+            "place_action_delete": "Delete",
+            "place_action_back": "Back",
+            "route_export_gps_points": "{count} GPS points",
+            "route_export_routes": "{count} routes",
+            "route_export_none": "No stored routes available",
+            "contract_ocr_enabled": "OCR enabled – detected values are suggested.",
+            "contract_ocr_disabled": "OCR is disabled – the contract is saved and the values are entered manually.",
+            "financing_main_contract": "Main contract",
+            "insurance_import_note": "Insurance import",
+            "insurance_doc_policy": "Policy",
+            "insurance_doc_invoice": "Premium invoice",
+            "insurance_doc_other": "Other insurance document",
+            "frequency_monthly": "Monthly",
+            "frequency_quarterly": "Quarterly",
+            "frequency_semiannual": "Semi-annually",
+            "frequency_annual": "Annually",
+            "frequency_single": "One-time",
+            "frequency_individual": "Custom",
+            "warranty_vehicle": "Vehicle",
+            "warranty_end_pending": "calculated from first registration + years",
+            "value_not_stored": "not stored",
+            "doc_registration": "Registration document",
+            "doc_warranty_proof": "Warranty proof",
+            "doc_warranty_terms": "Warranty terms",
+            "doc_service": "Service / maintenance document",
+            "doc_other": "Other",
         }
 
         self._ui_translations = {
@@ -1507,6 +1568,7 @@ class FordTriplogOptionsFlow(OptionsFlow):
         if suggested_name == "—":
             suggested_name = ""
 
+        ui_text = await self._async_get_ui_translations()
         schema = vol.Schema(
             {
                 vol.Required(
@@ -1518,17 +1580,7 @@ class FordTriplogOptionsFlow(OptionsFlow):
                     default=str(pause.get("category") or ""),
                 ): selector.SelectSelector(
                     selector.SelectSelectorConfig(
-                        options=[
-                            "Arbeit",
-                            "Einkaufen",
-                            "Freizeit",
-                            "Restaurant",
-                            "Kunde",
-                            "Familie",
-                            "Sport",
-                            "Parken",
-                            "Übernachtung",
-                        ],
+                        options=[ui_text[key] for key in USER_PLACE_CATEGORIES],
                         custom_value=True,
                         mode=selector.SelectSelectorMode.DROPDOWN,
                     )
@@ -1548,7 +1600,7 @@ class FordTriplogOptionsFlow(OptionsFlow):
                     default="",
                 ): selector.SelectSelector(
                     selector.SelectSelectorConfig(
-                        options=USER_PLACE_ICON_OPTIONS,
+                        options=_user_place_icon_options(ui_text),
                         custom_value=True,
                         mode=selector.SelectSelectorMode.DROPDOWN,
                     )
@@ -3322,6 +3374,7 @@ class FordTriplogOptionsFlow(OptionsFlow):
         from .route_export import _valid_coordinates
 
         scope = getattr(self, "_route_export_scope", "day")
+        ui_text = await self._async_get_ui_translations()
         errors: dict[str, str] = {}
         choices: dict[str, str] = {}
         route_storage = None
@@ -3342,7 +3395,8 @@ class FordTriplogOptionsFlow(OptionsFlow):
                     stamp = route_storage._route_timestamp(route)
                     when = dt_util.as_local(stamp).strftime("%d.%m.%Y %H:%M") if stamp and stamp.tzinfo else str(stamp or "")
                     points = len(route.get("points") or [])
-                    choices[trip_id] = f"{when} | {points} GPS-Punkte | {trip_id}"
+                    points_text = ui_text["route_export_gps_points"].replace("{count}", str(points))
+                    choices[trip_id] = f"{when} | {points_text} | {trip_id}"
             elif scope == "day":
                 days: dict[str, int] = {}
                 for route in valid_routes:
@@ -3351,7 +3405,8 @@ class FordTriplogOptionsFlow(OptionsFlow):
                         key = local_date.isoformat()
                         days[key] = days.get(key, 0) + 1
                 for key in sorted(days, reverse=True):
-                    choices[key] = f"{key[8:10]}.{key[5:7]}.{key[:4]} | {days[key]} Routen"
+                    routes_text = ui_text["route_export_routes"].replace("{count}", str(days[key]))
+                    choices[key] = f"{key[8:10]}.{key[5:7]}.{key[:4]} | {routes_text}"
             else:
                 journey_storage = self._get_export_journey_storage()
                 journeys = await journey_storage.get_all_journeys()
@@ -3366,7 +3421,8 @@ class FordTriplogOptionsFlow(OptionsFlow):
                     available = sum(str(tid) in route_by_id for tid in ids)
                     if available:
                         day = str(data.get("date") or data.get("start_time") or "")[:10]
-                        choices[journey_id] = f"{day} | {available}/{len(ids)} Routen | {journey_id}"
+                        routes_text = ui_text["route_export_routes"].replace("{count}", f"{available}/{len(ids)}")
+                        choices[journey_id] = f"{day} | {routes_text} | {journey_id}"
                 choices = dict(reversed(list(choices.items())))
         except (HomeAssistantError, OSError, RuntimeError, ValueError, KeyError, TypeError):
             _LOGGER.exception("Failed to list stored routes for export")
@@ -3410,7 +3466,7 @@ class FordTriplogOptionsFlow(OptionsFlow):
         return self.async_show_form(
             step_id="export_routes_select",
             data_schema=vol.Schema({
-                vol.Required("identifier"): vol.In(choices) if choices else vol.In({"": "Keine gespeicherten Routen vorhanden"}),
+                vol.Required("identifier"): vol.In(choices) if choices else vol.In({"": ui_text["route_export_none"]}),
                 vol.Required("format", default="gpx"): vol.In({"gpx": "GPX", "geojson": "GeoJSON"}),
                 vol.Required("geometry", default="raw"): vol.In({"raw": "Original GPS", "osrm": "OSRM (Fallback: Original GPS)"}),
             }),
@@ -4471,9 +4527,9 @@ class FordTriplogOptionsFlow(OptionsFlow):
             errors=errors,
             description_placeholders={
                 "ocr_status": (
-                    "OCR aktiviert – erkannte Werte werden vorgeschlagen."
+                    (await self._async_get_ui_translations())["contract_ocr_enabled"]
                     if bool(self._options.get(CONF_OCR_ENABLED, False))
-                    else "OCR ist deaktiviert – der Vertrag wird gespeichert, die Werte werden manuell erfasst."
+                    else (await self._async_get_ui_translations())["contract_ocr_disabled"]
                 )
             },
         )
@@ -4732,11 +4788,12 @@ class FordTriplogOptionsFlow(OptionsFlow):
                 contracts = await storage.async_load()
                 contract = next((x for x in contracts if int(x["financing_id"]) == self._selected_financing_id), None)
         items = await docs.async_list_for_financing(self._selected_financing_id)
+        main_label = (await self._async_get_ui_translations())["financing_main_contract"]
         options: list[selector.SelectOptionDict] = []
         if contract and contract.get("document_filename"):
             options.append(selector.SelectOptionDict(
                 value="main",
-                label=f"Hauptvertrag · {contract.get('document_original_name') or contract.get('document_filename')}",
+                label=f"{main_label} · {contract.get('document_original_name') or contract.get('document_filename')}",
             ))
         options.extend(
             selector.SelectOptionDict(
@@ -4868,17 +4925,18 @@ class FordTriplogOptionsFlow(OptionsFlow):
                         text = str(ocr.get("raw_text") or "")
                 self._insurance_prefill = extract_insurance_fields(text, str(user_input.get("document_type") or "insurance_policy"))
                 doc_type = str(user_input.get("document_type") or "insurance_policy")
-                await docs.async_attach(self._ensure_vehicle_context_id(), document["filename"], document["original_filename"], document["media_type"], doc_type, "Versicherungsimport")
+                await docs.async_attach(self._ensure_vehicle_context_id(), document["filename"], document["original_filename"], document["media_type"], doc_type, (await self._async_get_ui_translations())["insurance_import_note"])
                 _LOGGER.info("Insurance document parsed: document=%s fields=%s", document["original_filename"], sorted(self._insurance_prefill))
                 self._selected_insurance_id = None
                 return await self.async_step_insurance_form()
             except (ValueError, HomeAssistantError, OSError, FordTriplogOCRAuthenticationError, FordTriplogOCRConnectionError, FordTriplogOCRResponseError):
                 _LOGGER.exception("Unable to import insurance document")
                 errors["base"] = "insurance_document_import_failed"
+        ui_text = await self._async_get_ui_translations()
         types = [
-            selector.SelectOptionDict(value="insurance_policy", label="Police"),
-            selector.SelectOptionDict(value="insurance_invoice", label="Prämienrechnung"),
-            selector.SelectOptionDict(value="insurance_other", label="Sonstiger Versicherungsbeleg"),
+            selector.SelectOptionDict(value="insurance_policy", label=ui_text["insurance_doc_policy"]),
+            selector.SelectOptionDict(value="insurance_invoice", label=ui_text["insurance_doc_invoice"]),
+            selector.SelectOptionDict(value="insurance_other", label=ui_text["insurance_doc_other"]),
         ]
         return self.async_show_form(step_id="insurance_document_upload", data_schema=vol.Schema({
             vol.Required("insurance_file"): selector.FileSelector(selector.FileSelectorConfig(accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp")),
@@ -4960,13 +5018,10 @@ class FordTriplogOptionsFlow(OptionsFlow):
                 if not errors:
                     errors[field] = code
                 _LOGGER.warning("Insurance form validation failed: %s", err)
+        ui_text = await self._async_get_ui_translations()
         payment_options = [
-            selector.SelectOptionDict(value="monthly", label="Monatlich"),
-            selector.SelectOptionDict(value="quarterly", label="Vierteljährlich"),
-            selector.SelectOptionDict(value="semiannual", label="Halbjährlich"),
-            selector.SelectOptionDict(value="annual", label="Jährlich"),
-            selector.SelectOptionDict(value="single", label="Einmalig"),
-            selector.SelectOptionDict(value="individual", label="Individuell"),
+            selector.SelectOptionDict(value=value, label=ui_text[f"frequency_{value}"])
+            for value in ("monthly", "quarterly", "semiannual", "annual", "single", "individual")
         ]
         def txt(key: str, default: str = "") -> str:
             value = existing.get(key)
@@ -5512,18 +5567,19 @@ class FordTriplogOptionsFlow(OptionsFlow):
         def val(kind: str, field: str) -> str:
             v = (current.get(kind) or {}).get(field)
             return "" if v is None else str(v)
+        ui_text = await self._async_get_ui_translations()
         ends = []
-        labels = (("vehicle", "Fahrzeug"),)
+        labels = (("vehicle", ui_text["warranty_vehicle"]),)
         for kind, label in labels:
             end = warranty_end_date(first_registration, (current.get(kind) or {}).get("duration_years"))
             if end:
                 ends.append(f"{label}: {end}")
-        end_text = " · ".join(ends) if ends else "wird aus Erstzulassung + Jahren berechnet"
+        end_text = " · ".join(ends) if ends else ui_text["warranty_end_pending"]
         schema = vol.Schema({
             vol.Optional("vehicle_years", default=val("vehicle", "duration_years")): selector.TextSelector(),
             vol.Optional("vehicle_km", default=val("vehicle", "mileage_limit_km")): selector.TextSelector(),
         })
-        return self.async_show_form(step_id="vehicle_warranty_edit", data_schema=schema, description_placeholders={"first_registration": first_registration or "nicht hinterlegt", "end_dates": end_text})
+        return self.async_show_form(step_id="vehicle_warranty_edit", data_schema=schema, description_placeholders={"first_registration": first_registration or ui_text["value_not_stored"], "end_dates": end_text})
 
     async def async_step_vehicle_warranty_document_add(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Add a warranty document to the shared vehicle document store."""
@@ -5536,7 +5592,8 @@ class FordTriplogOptionsFlow(OptionsFlow):
                 return await self.async_step_vehicle_warranty_management()
             except (ValueError, HomeAssistantError, OSError):
                 _LOGGER.exception("Unable to attach warranty document"); errors["base"] = "vehicle_document_import_failed"
-        types = [selector.SelectOptionDict(value="warranty_proof", label="Garantienachweis"), selector.SelectOptionDict(value="warranty_terms", label="Garantiebedingungen")]
+        ui_text = (await self._async_get_ui_translations())
+        types = [selector.SelectOptionDict(value="warranty_proof", label=ui_text["doc_warranty_proof"]), selector.SelectOptionDict(value="warranty_terms", label=ui_text["doc_warranty_terms"])]
         return self.async_show_form(step_id="vehicle_warranty_document_add", data_schema=vol.Schema({vol.Required("vehicle_file"): selector.FileSelector(selector.FileSelectorConfig(accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp")), vol.Required("document_type", default="warranty_proof"): selector.SelectSelector(selector.SelectSelectorConfig(options=types)), vol.Optional("note"): selector.TextSelector()}), errors=errors)
 
     async def async_step_vehicle_warranty_document_view(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -5551,7 +5608,8 @@ class FordTriplogOptionsFlow(OptionsFlow):
             except NoURLAvailableError: url = signed
             self._selected_vehicle_document_url = url
             return await self.async_step_vehicle_document_open()
-        opts = [selector.SelectOptionDict(value=str(x["document_id"]), label=f"{('Garantienachweis' if x['document_type']=='warranty_proof' else 'Garantiebedingungen')} · {x['original_filename']}") for x in items]
+        ui_text = (await self._async_get_ui_translations())
+        opts = [selector.SelectOptionDict(value=str(x["document_id"]), label=f"{ui_text['doc_warranty_proof'] if x['document_type'] == 'warranty_proof' else ui_text['doc_warranty_terms']} · {x['original_filename']}") for x in items]
         return self.async_show_form(step_id="vehicle_warranty_document_view", data_schema=vol.Schema({vol.Required("document_ref"): selector.SelectSelector(selector.SelectSelectorConfig(options=opts))}))
 
     async def async_step_vehicle_registration_upload(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -5652,13 +5710,16 @@ class FordTriplogOptionsFlow(OptionsFlow):
                 await docs.async_attach(vehicle_id,doc["filename"],doc["original_filename"],doc["media_type"],str(user_input["document_type"]),str(user_input.get("note") or "").strip() or None)
                 return await self.async_step_vehicle_data_management()
             except (ValueError,HomeAssistantError,OSError): errors["base"]="vehicle_document_import_failed"
-        types=[selector.SelectOptionDict(value="ivi",label="IVI"),selector.SelectOptionDict(value="coc",label="CoC"),selector.SelectOptionDict(value="warranty_proof",label="Garantienachweis"),selector.SelectOptionDict(value="warranty_terms",label="Garantiebedingungen"),selector.SelectOptionDict(value="service",label="Service-/Wartungsdokument"),selector.SelectOptionDict(value="other",label="Sonstiges")]
+        ui_text=(await self._async_get_ui_translations())
+        types=[selector.SelectOptionDict(value="ivi",label="IVI"),selector.SelectOptionDict(value="coc",label="CoC"),selector.SelectOptionDict(value="warranty_proof",label=ui_text["doc_warranty_proof"]),selector.SelectOptionDict(value="warranty_terms",label=ui_text["doc_warranty_terms"]),selector.SelectOptionDict(value="service",label=ui_text["doc_service"]),selector.SelectOptionDict(value="other",label=ui_text["doc_other"])]
         return self.async_show_form(step_id="vehicle_document_add",data_schema=vol.Schema({vol.Required("vehicle_file"):selector.FileSelector(selector.FileSelectorConfig(accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp")),vol.Required("document_type",default="other"):selector.SelectSelector(selector.SelectSelectorConfig(options=types)),vol.Optional("note"):selector.TextSelector()}),errors=errors)
 
     async def async_step_vehicle_document_view(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         docs=FordTriplogVehicleDocumentStorage(self.hass); vid=self._ensure_vehicle_context_id(); details=await docs.async_get_details(vid) or {}; items=await docs.async_list(vid); options=[]
-        if details.get("registration_document_filename"): options.append(selector.SelectOptionDict(value="registration",label=f"Fahrzeugausweis / Fahrzeugschein · {details.get('registration_document_original_name') or details.get('registration_document_filename')}"))
-        options.extend(selector.SelectOptionDict(value=str(x["document_id"]),label=f"{x['document_type']} · {x['original_filename']}"+(f" · {x['note']}" if x.get('note') else "")) for x in items)
+        ui_text=(await self._async_get_ui_translations())
+        doc_labels={"ivi":"IVI","coc":"CoC","warranty_proof":ui_text["doc_warranty_proof"],"warranty_terms":ui_text["doc_warranty_terms"],"service":ui_text["doc_service"],"other":ui_text["doc_other"],"insurance_policy":ui_text["insurance_doc_policy"],"insurance_invoice":ui_text["insurance_doc_invoice"],"insurance_other":ui_text["insurance_doc_other"]}
+        if details.get("registration_document_filename"): options.append(selector.SelectOptionDict(value="registration",label=f"{ui_text['doc_registration']} · {details.get('registration_document_original_name') or details.get('registration_document_filename')}"))
+        options.extend(selector.SelectOptionDict(value=str(x["document_id"]),label=f"{doc_labels.get(x['document_type'], x['document_type'])} · {x['original_filename']}"+(f" · {x['note']}" if x.get('note') else "")) for x in items)
         if not options:return await self.async_step_vehicle_data_management()
         if user_input is not None:
             path=f"/api/sunrise_ford_triplog/vehicle/{vid}/documents/{user_input['document_ref']}"; signed=async_sign_path(self.hass,path,timedelta(minutes=10),use_content_user=True)
@@ -5887,15 +5948,16 @@ class FordTriplogOptionsFlow(OptionsFlow):
                     self._selected_user_place = saved
                     return await self.async_step_user_place_selection()
 
+        ui_text = await self._async_get_ui_translations()
         action_options = [
-            selector.SelectOptionDict(value=USER_PLACE_ACTION_SAVE, label="Speichern"),
+            selector.SelectOptionDict(value=USER_PLACE_ACTION_SAVE, label=ui_text["place_action_save"]),
         ]
         if existing:
             action_options.append(
-                selector.SelectOptionDict(value=USER_PLACE_ACTION_DELETE, label="Löschen")
+                selector.SelectOptionDict(value=USER_PLACE_ACTION_DELETE, label=ui_text["place_action_delete"])
             )
         action_options.append(
-            selector.SelectOptionDict(value=USER_PLACE_ACTION_BACK, label="Zurück")
+            selector.SelectOptionDict(value=USER_PLACE_ACTION_BACK, label=ui_text["place_action_back"])
         )
 
         schema = vol.Schema(
@@ -5909,17 +5971,7 @@ class FordTriplogOptionsFlow(OptionsFlow):
                     default=str(existing.get("category") or ""),
                 ): selector.SelectSelector(
                     selector.SelectSelectorConfig(
-                        options=[
-                            "Arbeit",
-                            "Einkaufen",
-                            "Freizeit",
-                            "Restaurant",
-                            "Kunde",
-                            "Familie",
-                            "Sport",
-                            "Parken",
-                            "Übernachtung",
-                        ],
+                        options=[ui_text[key] for key in USER_PLACE_CATEGORIES],
                         custom_value=True,
                         mode=selector.SelectSelectorMode.DROPDOWN,
                     )
@@ -5947,7 +5999,7 @@ class FordTriplogOptionsFlow(OptionsFlow):
                     default=str(existing.get("icon") or ""),
                 ): selector.SelectSelector(
                     selector.SelectSelectorConfig(
-                        options=USER_PLACE_ICON_OPTIONS,
+                        options=_user_place_icon_options(ui_text),
                         custom_value=True,
                         mode=selector.SelectSelectorMode.DROPDOWN,
                     )
