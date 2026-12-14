@@ -1,3 +1,5 @@
+import { stopsFor, overview, pinButton, addMarkers } from "./trip-map.js?v=31001";
+
 const MAPLIBRE_ASSETS = "https://cdn.jsdelivr.net/npm/maplibre-gl@5.12.0/dist";
 const BASEMAP_STYLES = {
   dark: "https://tiles.openfreemap.org/styles/dark",
@@ -76,7 +78,21 @@ function placeName(text) {
   return last || parts[0];
 }
 
+function endpointName(row, side) {
+  return row[side + "_match"]?.name || row[side + "_business"] ||
+    placeName(row[side + "_location"]) || (row[side + "_coords"]?.map(n => n.toFixed(4)).join(", ") || "?");
+}
+
 const STYLE = `
+  [hidden] { display: none !important; }
+  .sections { display:flex; gap:.25rem; border-bottom:1px solid var(--tl-line); margin-bottom:1rem; }
+  .sections button { background:transparent; border:0; border-bottom:3px solid transparent; border-radius:0;
+    font-weight:600; color:var(--tl-muted); padding:.65rem clamp(.35rem,2vw,1rem); }
+  .sections button[aria-pressed=true] { border-bottom-color:var(--tl-accent); color:var(--primary-text-color); }
+  .customer-link { padding:.25rem .65rem; font-size:.86rem; overflow-wrap:anywhere; text-align:left; }
+  .customer-link::before { content:""; width:.55rem; height:.55rem; border-radius:50%; flex:none;
+    background:var(--customer-color,var(--tl-accent)); }
+  .chip.customer { border-inline-start:4px solid var(--customer-color); color:inherit; }
   :host { display: block; min-height: 100%; color: var(--primary-text-color);
     background: var(--lovelace-background, var(--primary-background-color));
     --tl-radius: var(--ha-card-border-radius, 12px);
@@ -160,6 +176,16 @@ const STYLE = `
   .map-header label { display: flex; align-items: center; gap: .4rem; font-size: .9rem; color: var(--tl-muted); }
   .map-buttons { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .6rem; }
   .route-map { height: clamp(18rem, 60vh, 38rem); border-radius: 10px; overflow: hidden; background: var(--tl-soft); }
+  .stop-overview { width:100%; display:block; border-radius:10px; background-color:var(--tl-soft);
+    background-image:linear-gradient(to right,var(--tl-line) 1px,transparent 1px),
+      linear-gradient(var(--tl-line) 1px,transparent 1px); background-size:10% 16.6667%; }
+  .stop-list { display:grid; gap:.35rem; margin-top:.65rem; max-height:13rem; overflow:auto; }
+  .stop-list > div { display:flex; align-items:center; gap:.6rem; overflow-wrap:anywhere; font-size:.91rem; }
+  button.stop-pin, button.stop-pin:hover { justify-content:center; width:2rem; height:2rem; min-height:2rem;
+    padding:0; flex:none; background:#152d41; color:white; border:3px solid; border-radius:50%; font-weight:700; }
+  .maplibregl-popup-content { color:#152d41; }
+  .stop-list small { color:var(--tl-muted); display:block; }
+  .map-notice { font-size:.85rem; color:var(--tl-muted); }
   .map-empty { height: 14rem; border-radius: 10px; background: var(--tl-soft); color: var(--tl-muted);
     display: flex; align-items: center; justify-content: center; text-align: center; padding: 1rem; }
   .empty { background: var(--tl-card); border: 1px dashed var(--tl-line); border-radius: var(--tl-radius);
@@ -190,10 +216,14 @@ class FordTriplogLogbook extends HTMLElement {
 
   connectedCallback() {
     if (this._hass && !this.main) this.start();
+    else if (this.section && this.section !== "timeline") void this.openSection(this.section);
     else if (this.routeTarget) void this.showRoute(this.routeTarget);
   }
 
   disconnectedCallback() {
+    this.customerView?.destroy();
+    this.customerView = null;
+    this.customerRequest = null;
     this.routeRequest = null;
     this.clearMap();
   }
@@ -260,7 +290,19 @@ class FordTriplogLogbook extends HTMLElement {
     mapColumn.append(this.mapCard);
     layout.append(timelineColumn, mapColumn);
 
-    this.main.append(header, toolbar, this.status, this.error, this.kpis, layout);
+    this.sections = element("nav", null, "sections");
+    this.sections.setAttribute("aria-label", "Triplog");
+    for (const [id, label] of [["timeline", "Timeline"], ["locations", this.t("Locations", "Orte")], ["customers", this.t("Customers", "Kunden")]]) {
+      const control = this.button(label, () => this.openSection(id));
+      control.dataset.section = id;
+      control.setAttribute("aria-pressed", String(id === "timeline"));
+      control.disabled = id !== "timeline";
+      this.sections.append(control);
+    }
+    this.dayTools = day;
+    this.timelineLayout = layout;
+    this.directory = element("div");
+    this.main.append(header, this.sections, toolbar, this.status, this.error, this.kpis, layout, this.directory);
     const style = element("style", STYLE);
     const mapStyle = element("link");
     mapStyle.rel = "stylesheet";
@@ -295,6 +337,49 @@ class FordTriplogLogbook extends HTMLElement {
 
   t(english, german) {
     return this.lang === "de" ? german : english;
+  }
+
+  async openSection(section, target) {
+    if (this.customerView && !this.customerView.canLeave()) {
+      this.vehicle.value = this.customerVehicle;
+      return;
+    }
+    this.customerRequest = null;
+    this.customerView?.destroy();
+    this.customerView = null;
+    this.section = section;
+    for (const button of this.sections.children) {
+      button.setAttribute("aria-pressed", String(button.dataset.section === section));
+    }
+    const active = section !== "timeline";
+    this.dayTools.hidden = this.kpis.hidden = this.timelineLayout.hidden = active;
+    this.directory.hidden = !active;
+    this.directory.replaceChildren();
+    this.error.textContent = "";
+    if (!active) {
+      if (target?.day) this.day.value = target.day;
+      return this.load();
+    }
+    this.request = null;
+    this.routeRequest = this.routeTarget = null;
+    this.clearMap();
+    const request = this.customerRequest = Symbol();
+    const entry_id = this.customerVehicle = this.vehicle.value;
+    this.status.textContent = this.t("Loading…", "Wird geladen…");
+    try {
+      const { mount } = await import("./customers.js?v=1");
+      if (request !== this.customerRequest) return;
+      const command = (args) => this._hass.callWS({type:"sunrise_ford_triplog/customers",entry_id,...args});
+      this.customerView = mount(this.directory, {
+        section, target, command,
+        timeZone: this._hass.config.time_zone,
+        navigate: (tab, next) => this.openSection(tab, next),
+      });
+    } catch (error) {
+      if (request === this.customerRequest) this.error.textContent = error.message ?? String(error);
+    } finally {
+      if (request === this.customerRequest) this.status.textContent = "";
+    }
   }
 
   button(label, action, className) {
@@ -341,6 +426,7 @@ class FordTriplogLogbook extends HTMLElement {
   }
 
   async load() {
+    if (this.section && this.section !== "timeline") return this.openSection(this.section);
     const request = Symbol();
     this.request = request;
     this.status.textContent = this.t("Loading…", "Wird geladen…");
@@ -362,6 +448,8 @@ class FordTriplogLogbook extends HTMLElement {
         this.vehicle.append(option);
       }
       this.vehicle.value = data.entry_id ?? "";
+      for (const btn of this.sections.children) btn.disabled = !data.entry_id && btn.dataset.section !== "timeline";
+      if (data.directory_warning) this.error.textContent = "Customer names unavailable. Check the customer directory.";
       this.day.value = data.date;
       this.pictureEntity = data.vehicle_picture_entity ?? null;
       this.updatePicture();
@@ -434,8 +522,8 @@ class FordTriplogLogbook extends HTMLElement {
     const card = element("div", null, "card");
     card.tabIndex = 0;
     card.setAttribute("role", "button");
-    const from = placeName(row.start_location) ?? "?";
-    const to = placeName(row.end_location) ?? "?";
+    const from = endpointName(row, "start");
+    const to = endpointName(row, "end");
     const title = from === to ? from : `${from} → ${to}`;
     card.setAttribute("aria-label", `${this.t("Show route", "Route anzeigen")}: ${title}`);
     card.append(element("div", title, "title"));
@@ -445,6 +533,15 @@ class FordTriplogLogbook extends HTMLElement {
       row.duration_seconds == null ? null : this.duration(row.duration_seconds),
     ]) {
       if (value) chips.append(element("span", value, "chip"));
+    }
+    const customer = row.end_match?.id ? row.end_match : row.start_match;
+    if (customer?.id) {
+      const context = customer.context === "personal" ? this.t("Personal", "Privat") : this.t("Work", "Arbeit");
+      const category = customer.category === "work" ? "" : " · " + customer.category;
+      const tag = element("span", context + category, "chip customer");
+      tag.style.setProperty("--customer-color", customer.color);
+      tag.title = customer.name;
+      chips.append(tag);
     }
     card.append(chips, this.tripDetails(row));
     const select = () => this.showRoute({ trip_id: row.trip_id, start_time: row.start_time, label: title });
@@ -499,6 +596,20 @@ class FordTriplogLogbook extends HTMLElement {
       if (value != null && value !== "") fields.append(element("dt", label), element("dd", value));
     }
     details.append(fields);
+    const actions = element("div", null, "actions");
+    for (const side of ["start", "end"]) {
+      const match = row[side + "_match"];
+      const coords = row[side + "_coords"];
+      if (!match?.id && (!coords || match)) continue;
+      const where = side === "start" ? this.t("From", "Start") : this.t("To", "Ziel");
+      const link = this.button(match?.id ? where + " · " + match.name :
+        where + " · " + this.t("Link customer", "Kunde zuordnen"),
+        () => this.openSection("customers", match?.id ? {id:match.id} :
+          {coords, name:row[side + "_business"] || "", address:row[side + "_location"]}), "customer-link");
+      if (match?.color) link.style.setProperty("--customer-color", match.color);
+      actions.append(link);
+    }
+    details.append(actions);
     return details;
   }
 
@@ -507,6 +618,7 @@ class FordTriplogLogbook extends HTMLElement {
     const journeys = (data.journeys ?? []).filter((journey) => journey.has_trips);
     const trips = data.rows.filter((row) => row.trip_id);
     this.mapJourneys = journeys;
+    this.mapTrips = trips;
     if (!journeys.length && !trips.length) {
       this.mapCard.append(element("div", this.t("No route on this day.", "An diesem Tag gibt es keine Route."), "map-empty"));
       return;
@@ -595,7 +707,26 @@ class FordTriplogLogbook extends HTMLElement {
     }
   }
 
-  async showRoute(target) {
+  showStops(sites) {
+    const list = element("div", null, "stop-list");
+    for (const site of sites) {
+      const row = element("div");
+      const marker = pinButton(site);
+      const side = site.first && site.last ? this.t("Round trip", "Rundfahrt")
+        : site.first ? this.t("Start", "Start") : site.last ? this.t("Arrival", "Ziel") : this.t("Stop", "Halt");
+      const label = element("span", site.name);
+      label.append(element("small", side + " · " + site.lat.toFixed(5) + ", " + site.lon.toFixed(5)));
+      marker.addEventListener("click", () => {
+        this.routeMap?.jumpTo({center:[site.lon,site.lat],zoom:16});
+      });
+      marker.disabled = true;
+      row.append(marker, label);
+      list.append(row);
+    }
+    return list;
+  }
+
+  async showRoute(target, streets = false) {
     const request = Symbol();
     this.routeRequest = request;
     this.routeTarget = target;
@@ -616,9 +747,27 @@ class FordTriplogLogbook extends HTMLElement {
         ...(target.journey_id ? { journey_id: target.journey_id } : { trip_id: target.trip_id }),
       });
       if (this.routeRequest !== request) return;
-      if (!route.features.length) {
-        status.textContent = this.t("No route recorded.", "Keine Route gespeichert.");
+      const trips = target.journey_id
+        ? this.mapJourneys.find(j => j.journey_id === target.journey_id)?.map_trips ?? []
+        : this.mapTrips.filter(row => row.trip_id === target.trip_id);
+      const sites = stopsFor(trips, endpointName);
+      const recorded = route.features.length > 0;
+      if (!recorded && !sites.length) {
+        status.textContent = this.t("No route or coordinates recorded.", "Keine Route oder Koordinaten gespeichert.");
         return;
+      }
+      const chart = sites.length ? overview(sites, title) : null;
+      const list = this.showStops(sites);
+      if (chart) this.mapCard.append(chart, list);
+      if (!recorded) {
+        const notice = element("p", this.t("GPS stops only. No route recorded.", "Nur GPS-Punkte. Keine Route gespeichert."), "map-notice");
+        status.before(notice);
+        if (!streets) {
+          status.replaceChildren(this.button(this.t("Load street map", "Straßenkarte laden"),
+            () => this.showRoute(target, true)));
+          status.append(element("span", this.t(" Uses external map tiles.", " Nutzt externe Kartenkacheln."), "map-notice"));
+          return;
+        }
       }
       const [styleReady, library] = await Promise.all([this.mapStyleReady, loadMapLibrary()]);
       if (this.routeRequest !== request) return;
@@ -626,14 +775,16 @@ class FordTriplogLogbook extends HTMLElement {
 
       const container = element("div", null, "route-map");
       container.setAttribute("aria-label", title);
-      this.mapCard.append(container);
+      status.after(container);
       const bounds = new library.LngLatBounds();
+      for (const site of sites) bounds.extend([site.lon, site.lat]);
       for (const feature of route.features) {
         for (const coordinate of feature.geometry.coordinates) bounds.extend(coordinate);
       }
       const fitOptions = { padding: 28, maxZoom: 17, animate: false };
       const map = new library.Map({
-        container, style: this.basemapStyle(), bounds,
+        container, style: this.basemapStyle(),
+        ...(!recorded && sites.length === 1 ? {center:[sites[0].lon,sites[0].lat],zoom:16} : {bounds}),
         fitBoundsOptions: fitOptions,
         maxZoom: 19, scrollZoom: false,
       });
@@ -645,9 +796,14 @@ class FordTriplogLogbook extends HTMLElement {
       map.on("zoomstart", markMoved);
       const refit = () => {
         map.resize();
-        if (!userMoved) map.fitBounds(bounds, fitOptions);
+        if (!userMoved && (recorded || sites.length > 1)) map.fitBounds(bounds, fitOptions);
       };
       this.routeMap = map;
+      addMarkers(library, map, sites);
+      list.querySelectorAll("button").forEach(button => {
+        button.disabled = false;
+        button.addEventListener("click", () => { userMoved = true; });
+      });
       map.addControl(new library.NavigationControl({ showCompass: false }), "top-left");
       map.on("style.load", () => {
         if (this.routeRequest !== request) return;
@@ -660,8 +816,8 @@ class FordTriplogLogbook extends HTMLElement {
           const firstLabel = map.getStyle().layers.find((layer) => layer.type === "symbol");
           map.addLayer({ id: "triplog-imagery", type: "raster", source: "triplog-imagery" }, firstLabel?.id);
         }
-        map.addSource("triplog-route", { type: "geojson", data: route });
-        for (const direct of [false, true]) {
+        if (recorded) map.addSource("triplog-route", { type: "geojson", data: route });
+        for (const direct of recorded ? [false, true] : []) {
           map.addLayer({
             id: direct ? "triplog-route-direct" : "triplog-route-recorded",
             type: "line",
@@ -674,6 +830,7 @@ class FordTriplogLogbook extends HTMLElement {
             },
           });
         }
+        chart?.remove();
         status.remove();
         refit();
       });

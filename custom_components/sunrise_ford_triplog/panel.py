@@ -1,5 +1,6 @@
 """Home Assistant sidebar and archive access for Sunrise Ford Triplog."""
 
+import logging
 from asyncio import Lock
 from datetime import date
 from pathlib import Path
@@ -12,6 +13,9 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from .const import BUILD, CONF_ODOMETER, CONF_TRACKER, DOMAIN
+from .customer_api import async_customers, directory_for, store_for
+from .customers import endpoint as trip_endpoint
+from .customers import named_business
 from .journey import build_pause_id
 from .location_label import short_location
 from .route_history import async_build_route_feature_collection
@@ -96,16 +100,38 @@ async def async_logbook(hass, connection, msg):
     journeys = []
     # Compact trip addresses by trip_id, used as fallback labels for journeys.
     trip_locations: dict[str, tuple[str | None, str | None]] = {}
+    directory_warning = False
+    matches = {}
+    map_trips = {}
 
     def item_location(item, endpoint):
         if item is None:
             return None
         start, end = trip_locations.get(item.item_id, (None, None))
+        if match := matches.get((item.item_id, endpoint)):
+            return match["name"]
         fallback = start if endpoint == "start" else end
         return short_location(getattr(item, f"{endpoint}_location", None), fallback)
 
     if entry_id:
         runtime = hass.data[DOMAIN][entry_id]
+        try:
+            data = await store_for(hass).read()
+            directory = directory_for(hass, runtime, data)
+        except Exception:
+            logging.getLogger(__name__).exception("Customer directory unavailable")
+            directory_warning = True
+            directory = directory_for(hass, runtime, {"customers": []})
+        archived = await runtime["journey_storage"].get_all_journeys()
+        # Resolve only this day's trips and cross-midnight journey neighbors.
+        relevant = set()
+        for journey in archived:
+            if str(journey.date) == selected_date.isoformat():
+                relevant.update(journey.trip_ids)
+            for current, following in zip(journey.items, journey.items[1:]):
+                end = _timestamp(current.end_time)
+                if end and dt_util.as_local(end).date() == selected_date:
+                    relevant.update((current.item_id, following.item_id))
 
         def add_row(kind, start_time, **details):
             start = _timestamp(start_time)
@@ -115,6 +141,11 @@ async def async_logbook(hass, connection, msg):
                 }))
 
         for trip in await runtime["history"].get_all_trips():
+            start = _timestamp(trip.get("start_time"))
+            if trip.get("trip_id") not in relevant and (
+                not start or dt_util.as_local(start).date() != selected_date
+            ):
+                continue
             details = {
                 key: trip.get(key)
                 for key in (
@@ -125,19 +156,30 @@ async def async_logbook(hass, connection, msg):
             end = _timestamp(details["end_time"])
             details["end_time"] = end.isoformat() if end else None
             for endpoint in ("start", "end"):
+                coords, label, fields = trip_endpoint(trip, endpoint)
+                match = directory.resolve(coords, label, fields)
+                if match:
+                    matches[trip["trip_id"], endpoint] = match
+                details[f"{endpoint}_match"] = match
+                details[f"{endpoint}_coords"] = coords
+                details[f"{endpoint}_business"] = (
+                    label.split(",")[0].strip() if named_business(label, fields) else None
+                )
                 address = trip.get(f"{endpoint}_address")
                 if isinstance(address, dict):
-                    address = address.get("display_name") or format_address_short(address)
+                    address = address.get("display_name") or format_address_short(address) or label
                 details[f"{endpoint}_location"] = short_location(
                     address if isinstance(address, str) else None
                 )
             if details["trip_id"]:
+                if details["trip_id"] in relevant:
+                    map_trips[details["trip_id"]] = details
                 trip_locations[details["trip_id"]] = (
                     details["start_location"], details["end_location"],
                 )
             add_row("trip", trip.get("start_time"), **details)
 
-        for journey in await runtime["journey_storage"].get_all_journeys():
+        for journey in archived:
             summary = None
             if str(journey.date) == selected_date.isoformat():
                 summary = {
@@ -159,6 +201,9 @@ async def async_logbook(hass, connection, msg):
                     )
                 summary["journey_id"] = journey.journey_id
                 summary["has_trips"] = bool(journey.trip_ids)
+                summary["map_trips"] = [
+                    map_trips[trip_id] for trip_id in journey.trip_ids if trip_id in map_trips
+                ]
                 summary["stages"] = []
                 journeys.append(summary)
             for index, current in enumerate(journey.items):
@@ -180,7 +225,9 @@ async def async_logbook(hass, connection, msg):
                 pause_id = build_pause_id(current.item_id, following.item_id)
                 override = journey.pause_overrides.get(pause_id, {})
                 location = (
-                    item_location(current, "end") or item_location(following, "start")
+                    (matches.get((current.item_id, "end")) or
+                     matches.get((following.item_id, "start")) or {}).get("name")
+                    or item_location(current, "end") or item_location(following, "start")
                 )
                 if summary is not None:
                     summary["stages"].append({
@@ -199,6 +246,7 @@ async def async_logbook(hass, connection, msg):
 
     connection.send_result(msg["id"], {
         "vehicles": vehicles,
+        "directory_warning": directory_warning,
         "vehicle_picture_entity": _vehicle_picture_entity(
             hass, hass.data[DOMAIN].get(entry_id, {}).get("config")
         ) if entry_id else None,
@@ -249,9 +297,12 @@ async def async_register_logbook(hass: HomeAssistant) -> None:
             script = Path(__file__).parent / "frontend" / "logbook.js"
             await hass.http.async_register_static_paths([
                 StaticPathConfig(_SCRIPT_PATH, str(script), cache_headers=False),
+                StaticPathConfig(f"/{DOMAIN}/customers.js", str(script.with_name("customers.js")), cache_headers=False),
+                StaticPathConfig(f"/{DOMAIN}/trip-map.js", str(script.with_name("trip-map.js")), cache_headers=False),
             ])
             websocket_api.async_register_command(hass, async_logbook)
             websocket_api.async_register_command(hass, async_logbook_route)
+            websocket_api.async_register_command(hass, async_customers)
             domain_data[_API_REGISTERED] = True
         if not domain_data.get("_logbook_panel_registered"):
             await panel_custom.async_register_panel(

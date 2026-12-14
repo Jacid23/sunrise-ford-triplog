@@ -1,5 +1,7 @@
 # Sunrise Ford Triplog
 
+[Customers, GPS matching, location history and map setup](docs/customer-directory.md)
+
 ![Sunrise Ford Triplog Banner](docs/images/banner.png)
 
 <p align="center">

@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.1.0 (build 31001)
+
+- Added an admin-only customer directory with search, multiple GPS pins per site, aliases, contacts, category, color, notes, history and JSON import/export.
+- Timeline cards and journey stops resolve customer names when viewed. Original addresses remain available in Details. Archived trips are unchanged.
+- Added Locations for comparing arrivals and estimated time on site. Link stops from the location list or a trip's Details.
+- Added numbered start, destination and customer pins. Drives with no route recording now show an offline GPS overview with optional street tiles. No driving path is invented.
+- Customer data stays in Home Assistant private storage. The new directory starts empty. See [customer setup](docs/customer-directory.md).
+
 ## 3.0.1 (build 30101)
 
 ### Fixed

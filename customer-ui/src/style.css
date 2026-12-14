@@ -1,0 +1,304 @@
+.sunrise {
+  --ink: var(--primary-text-color, #152e3b);
+  --muted: var(--secondary-text-color, #465b67);
+  --surface: var(--tl-card, #fff);
+  --accent: var(--tl-accent, #086965);
+  --line: var(--tl-line, #ccd9da);
+  --wash: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink);
+  container-type: inline-size;
+  & * {
+    box-sizing: border-box;
+    min-width: 0;
+  }
+  & h2,
+  & h3,
+  & p {
+    margin: 0;
+  }
+  & h2 {
+    letter-spacing: -0.035em;
+    font-size: 1.4rem;
+    line-height: 1.22;
+    overflow-wrap: anywhere;
+  }
+  & h3 {
+    font-size: 1rem;
+    font-weight: 650;
+  }
+  & small,
+  & p {
+    display: block;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+  & small {
+    font-size: 0.79rem;
+  }
+  & [role="alert"] {
+    color: var(--error-color, #b43b33);
+  }
+  & .feedback {
+    position: sticky;
+    top: 0.25rem;
+    background: var(--surface);
+    padding: 1rem;
+    z-index: 1;
+    border-left: 4px solid currentColor;
+    margin-bottom: 0.75rem;
+  }
+  & .workspace {
+    display: grid;
+    gap: 1rem;
+    align-items: start;
+    grid-template-columns: minmax(16rem, 0.92fr) minmax(23rem, 1.46fr) minmax(
+        15rem,
+        1fr
+      );
+  }
+  & .box {
+    display: grid;
+    gap: 0.8rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: clamp(0.85rem, 1.5cqw, 1.25rem);
+    margin: 0 0 0.9rem;
+  }
+  & .record {
+    background:
+      linear-gradient(160deg, var(--wash), transparent 12rem), var(--surface);
+  }
+  & .eyebrow {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  & .controls,
+  & .row,
+  & .inline {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  & .row {
+    justify-content: space-between;
+  }
+  & .controls > input {
+    flex: 1 1 9rem;
+  }
+  & .inline input {
+    width: 5.5rem;
+  }
+  & .inline input[type="checkbox"] {
+    width: 1rem;
+    height: 1rem;
+    min-height: 1rem;
+    accent-color: var(--accent);
+    margin: 0;
+  }
+  & label {
+    display: grid;
+    gap: 0.3rem;
+    font-size: 0.85rem;
+    font-weight: 550;
+  }
+  & fieldset {
+    padding: 0;
+    margin: 0;
+    border: 0;
+    display: grid;
+    gap: 0.85rem;
+  }
+  & input,
+  & textarea,
+  & button,
+  & select {
+    font: inherit;
+    font-weight: 400;
+    color: inherit;
+    max-width: 100%;
+    border-radius: 9px;
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    min-height: 40px;
+    padding: 0.5rem 0.62rem;
+  }
+  & textarea {
+    resize: vertical;
+  }
+  & input[type="file"] {
+    width: 100%;
+  }
+  & input[type="color"] {
+    padding: 0.18rem;
+    width: 3rem;
+  }
+  & button {
+    cursor: pointer;
+    font-weight: 550;
+    justify-content: center;
+  }
+  & button:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+  & button:hover:not(:disabled),
+  & button[aria-pressed="true"] {
+    background: var(--wash);
+    border-color: var(--accent);
+  }
+  & button.primary:not(:disabled) {
+    background: var(--accent);
+    color: var(--text-primary-color, #fff);
+    border-color: transparent;
+  }
+  & button.primary:hover:not(:disabled) {
+    filter: brightness(1.1);
+  }
+  & button.danger {
+    color: var(--error-color, #af2828);
+  }
+  & :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  & a,
+  & summary {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    display: block;
+    overflow-wrap: anywhere;
+  }
+  & summary {
+    cursor: pointer;
+    display: list-item;
+  }
+  & .list,
+  & .history {
+    display: grid;
+    grid-auto-rows: max-content;
+    align-content: start;
+    gap: 0.3rem;
+    max-height: 57vh;
+    overflow-y: auto;
+    padding: 0.25rem;
+    scrollbar-width: thin;
+  }
+  & .person {
+    display: grid;
+    grid-template-columns: 0.45rem 1fr auto;
+    align-items: center;
+    text-align: left;
+    gap: 0.65rem;
+    border-color: transparent;
+    padding: 0.7rem 0.45rem;
+  }
+  & .person i {
+    border-radius: 4px;
+    width: 0.35rem;
+    height: 1.9rem;
+  }
+  & .person b {
+    font-variant-numeric: tabular-nums;
+    border-radius: 7px;
+    background: var(--wash);
+    font-weight: 600;
+    padding: 0.12rem 0.4rem;
+  }
+  & strong {
+    font-weight: 630;
+    overflow-wrap: anywhere;
+  }
+  & .identity,
+  & .pair,
+  & .pin {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.65rem;
+    align-items: end;
+  }
+  & .pair {
+    grid-template-columns: 1fr 1fr;
+  }
+  & .pin {
+    grid-template-columns: 1fr 1fr 0.75fr;
+    border-top: 1px solid var(--line);
+    margin-top: 0.7rem;
+    padding-top: 0.65rem;
+    font-variant-numeric: tabular-nums;
+  }
+  & .pin .row {
+    grid-column: 1/-1;
+  }
+  & .pin input {
+    padding: 0.4rem;
+    font-size: 0.8rem;
+    width: 100%;
+  }
+  & .rules,
+  & .confirm {
+    background: var(--wash);
+    border-radius: 12px;
+    padding: 0.9rem;
+    display: grid;
+    gap: 0.4rem;
+  }
+  & .visit {
+    display: grid;
+    text-align: left;
+    justify-content: stretch;
+    gap: 0.2rem;
+    padding: 0.75rem;
+    border-color: transparent;
+    border-bottom-color: var(--line);
+  }
+  & .visit span {
+    font-size: 0.8rem;
+  }
+  & article {
+    border-top: 1px solid var(--line);
+    padding: 0.8rem 0;
+    display: grid;
+    gap: 0.4rem;
+  }
+  & .destination {
+    grid-template-columns: 1.7fr 1fr 8rem 9rem;
+    gap: 1rem;
+    align-items: center;
+  }
+  @container (max-width: 990px) {
+    & .workspace {
+      grid-template-columns: minmax(15rem, 0.8fr) minmax(22rem, 1.2fr);
+    }
+    & .workspace > .box:last-child:not(.directory) {
+      grid-column: 2;
+    }
+  }
+  @container (max-width: 680px) {
+    & .workspace {
+      display: block;
+    }
+    & .list {
+      max-height: 15rem;
+    }
+    & .destination {
+      grid-template-columns: 1fr 1fr;
+    }
+    & .pin {
+      grid-template-columns: 1fr 1fr;
+    }
+    & .pin .row {
+      grid-column: 2;
+    }
+    & .box {
+      padding: 0.8rem;
+    }
+  }
+}
