@@ -485,20 +485,22 @@ Home Assistant administrators can open **Sunrise Triplog** in the sidebar. Selec
 vehicle and a day, or step through days with the arrows.
 
 - **Summary tiles** show distance and driving time for the day.
-- **Timeline:** drives and stops appear in time order. Each drive shows
-  from → to, distance and duration; open **Details** for full addresses and
-  speed.
-- **Map:** the map opens with the whole journey, with each drive in the same
-  color as in the timeline. Select a drive to show only its route. Choose a
-  light, dark or automatic map style, or Swiss aerial imagery.
+- **Timeline** puts stops first. Select **+** to link a stop to a customer
+  or known place. Tap the duration to see a drive's departure and arrival.
+- **Export** saves numeric hours in Excel or CSV. Overnight visits appear
+  on each date and count once on the arrival date.
+- **Map** opens automatically. Select a pin to zoom in. Saved tracks take
+  priority. **Estimate route** draws a possible road route between vehicle
+  endpoints without changing mileage or billing. See the
+  [map and privacy options](docs/customer-directory.md).
 - **Vehicle picture:** where the vehicle integration provides one (for example
   FordPass), it appears at the top right.
 
 Select the pencil on a stop to enter its title, category, location, note or
 cost.
 
-The map loads the MapLibre library from jsDelivr and map tiles from
-OpenFreeMap (or swisstopo for aerial imagery). See [Privacy](docs/privacy.md).
+Choose **Offline stops** to keep the map on a local grid. Street maps
+request tiles for the visible area. See [Privacy](docs/privacy.md).
 
 ## Dashboard Examples
 

@@ -1,0 +1,288 @@
+.timeline {
+  container-type: inline-size;
+  --rail: 2.25rem;
+  --edge: color-mix(in srgb, var(--tl-line) 74%, var(--primary-text-color));
+  font-variant-numeric: tabular-nums;
+  .visit-day + .visit-day {
+    margin-top: 1rem;
+  }
+  .day-heading button {
+    background: var(--tl-card);
+    font-size: 1rem;
+  }
+  .visit-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .item {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--rail) minmax(0, 1fr);
+    align-items: start;
+    gap: 0.7rem;
+    padding: 0.32rem 0;
+  }
+  .item::before {
+    content: "";
+    position: absolute;
+    left: calc(var(--rail) / 2);
+    transform: translateX(-50%);
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--edge);
+  }
+  .item:first-child::before {
+    top: 1.5rem;
+  }
+  .item:last-child::before {
+    bottom: calc(100% - 1.5rem);
+  }
+  .dot {
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    justify-self: center;
+    position: relative;
+    background: var(--tl-card);
+    width: var(--rail);
+    height: var(--rail);
+    border: 2px solid var(--site);
+    color: var(--site);
+    border-radius: 50%;
+    --mdc-icon-size: 1.2rem;
+  }
+  .trip .dot {
+    width: 1.7rem;
+    height: 1.7rem;
+    border: 1px solid var(--edge);
+    color: var(--tl-muted);
+    --mdc-icon-size: 1rem;
+    margin-top: 0.28rem;
+  }
+  .visit-card,
+  .drive-card {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    background: var(--tl-card);
+    border: 1px solid var(--tl-line);
+    border-radius: var(--tl-radius);
+  }
+  .visit-card {
+    padding: 0.9rem 1rem;
+    border-inline-start: 4px solid var(--site);
+    background:
+      linear-gradient(
+        110deg,
+        color-mix(in srgb, var(--site) 7%, transparent),
+        transparent 65%
+      ),
+      var(--tl-card);
+  }
+  .visit-head {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .visit-head > div {
+    flex: 1;
+    min-width: 0;
+  }
+  .visit-head h3,
+  .choose-stop h2 {
+    margin: 0.14rem 0 0;
+    font-weight: 650;
+    font-size: 1.16rem;
+    letter-spacing: -0.02em;
+  }
+  .visit-link {
+    display: block;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+    min-height: 0;
+    border: none;
+    padding: 0;
+    background: none;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+  }
+  .visit-link:hover {
+    text-decoration: underline;
+  }
+  .kind {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.11em;
+    font-weight: 650;
+    color: var(--tl-muted);
+  }
+  .address {
+    color: var(--tl-muted);
+    font-size: 0.83rem;
+    margin-top: 0.22rem;
+  }
+  .visit-times,
+  .visit-hours {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 0.8rem;
+    font-size: 0.88rem;
+    margin-top: 0.8rem;
+  }
+  .visit-times > div {
+    flex: 1 1 8.6rem;
+  }
+  .visit-hours {
+    border-top: 1px solid var(--tl-line);
+    padding-top: 0.68rem;
+  }
+  .visit-hours > div {
+    flex: 1 1 auto;
+  }
+  .visit-times small,
+  .visit-hours small {
+    display: block;
+    color: var(--tl-muted);
+    font-size: 0.76rem;
+    margin-bottom: 0.18rem;
+  }
+  .visit-hours b {
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .visit-hours .decimal {
+    text-align: end;
+  }
+  .add-stop {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: var(--primary-text-color);
+    border-color: color-mix(in srgb, var(--site) 65%, var(--tl-line));
+    background: color-mix(in srgb, var(--site) 14%, var(--tl-card));
+  }
+  .add-stop:hover {
+    background: color-mix(in srgb, var(--site) 30%, var(--tl-card));
+  }
+  .drive-card {
+    padding: 0.3rem 0.8rem 0.55rem;
+    font-size: 0.84rem;
+    color: var(--tl-muted);
+    border-radius: 10px;
+  }
+  .drive-route {
+    background: none;
+    border: none;
+    padding: 0;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.6rem;
+    width: 100%;
+    text-align: start;
+  }
+  .drive-route .title {
+    flex: 1 1 10rem;
+    min-width: 0;
+  }
+  .drive-route:hover .title {
+    text-decoration: underline;
+  }
+  .drive-route span:last-child {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .trip.selected .drive-card {
+    border-color: var(--edge);
+  }
+  .drive-card summary {
+    padding-block: 0.4rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .drive-card dl {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  details {
+    margin: 0;
+  }
+  summary {
+    font-size: 0.8rem;
+    color: var(--primary-text-color);
+    overflow-wrap: anywhere;
+  }
+  .parked {
+    background: var(--tl-card);
+    margin: 0.2rem 0 0.4rem calc(var(--rail) + 0.7rem);
+    padding: 0.52rem 0.8rem;
+    border-radius: 9px;
+    color: var(--tl-muted);
+    font-size: 0.8rem;
+  }
+  .parked summary {
+    color: var(--tl-muted);
+  }
+  .parked div {
+    padding-top: 0.3rem;
+  }
+  .choose-stop {
+    color: var(--primary-text-color);
+    background: var(--tl-card);
+    border-radius: var(--tl-radius);
+    border: 1px solid var(--tl-line);
+    padding: 1.3rem;
+    max-width: min(24rem, 80vw);
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .choose-stop::backdrop {
+    background: #080d1699;
+  }
+  .choose-types {
+    display: flex;
+    gap: 0.55rem;
+    margin: 1rem 0 0.6rem;
+    flex-wrap: wrap;
+  }
+  .choose-types button {
+    justify-content: center;
+    min-height: 3.5rem;
+    flex: 1 1 8rem;
+    font-weight: 600;
+  }
+  .choose-types ha-icon {
+    color: var(--tl-accent);
+  }
+  @container (max-width:29rem) {
+    .visit-hours {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .visit-hours .decimal {
+      text-align: start;
+    }
+    .visit-card {
+      padding: 0.8rem;
+    }
+    .item {
+      gap: 0.45rem;
+    }
+    .visit-times {
+      gap: 0.55rem;
+    }
+    .drive-route {
+      padding-block: 0.32rem;
+    }
+  }
+}
+@media (max-width: 500px) {
+  .timeline {
+    --rail: 1.85rem;
+  }
+}

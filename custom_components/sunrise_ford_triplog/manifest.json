@@ -20,7 +20,8 @@
     "custom_components.sunrise_ford_triplog"
   ],
   "requirements": [
-    "pypdf==5.9.0"
+    "pypdf==5.9.0",
+    "XlsxWriter==3.2.9"
   ],
-  "version": "3.2.0"
+  "version": "3.3.0"
 }

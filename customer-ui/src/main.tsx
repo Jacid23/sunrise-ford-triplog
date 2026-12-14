@@ -68,8 +68,10 @@ function Workspace({ host, guard }: { host: Host; guard: Guard }) {
       setData(next);
       if (action === "list")
         edit(
-          records(next).find((c) => c.id === host.target?.id) ??
-            (target ? undefined : records(next)[0]),
+          target
+            ? undefined
+            : (records(next).find((c) => c.id === host.target?.id) ??
+                records(next)[0]),
         );
       else {
         const record =
@@ -171,6 +173,7 @@ function Workspace({ host, guard }: { host: Host; guard: Guard }) {
       )}
       {target && (
         <LinkStops
+          suggestedId={host.target?.id}
           points={target}
           place={place}
           records={customers}
@@ -323,3 +326,5 @@ export function mount(container: HTMLElement, host: Host) {
     canLeave: () => !guard.busy && leave(guard.dirty),
   };
 }
+
+export { mountTimeline } from "./Timeline";

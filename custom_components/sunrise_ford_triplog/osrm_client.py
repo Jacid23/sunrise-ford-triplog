@@ -140,6 +140,15 @@ class FordTriplogOSRMClient:
             "location": waypoint.get("location"),
         }
 
+    async def async_directions(self, start, end, snap_meters: int) -> dict[str, Any]:
+        """Request a visual driving estimate using longitude,latitude pairs only."""
+        coordinates = ";".join(f"{lon:.6f},{lat:.6f}" for lat, lon in (start, end))
+        url = (
+            f"{self.base_url}/route/v1/{quote(self.profile)}/{coordinates}"
+            f"?overview=full&geometries=geojson&steps=false&radiuses={snap_meters};{snap_meters}"
+        )
+        return await self._async_get_json(url, allow_redirects=False)
+
     async def async_match(
         self,
         points: list[dict[str, Any]],
@@ -550,7 +559,7 @@ class FordTriplogOSRMClient:
 
         return total
 
-    async def _async_get_json(self, url: str) -> dict[str, Any]:
+    async def _async_get_json(self, url: str, *, allow_redirects: bool = True) -> dict[str, Any]:
         """Perform one local OSRM HTTP request."""
 
         session = async_get_clientsession(self.hass)
@@ -559,6 +568,7 @@ class FordTriplogOSRMClient:
             async with session.get(
                 url,
                 timeout=self.timeout_seconds,
+                allow_redirects=allow_redirects,
             ) as response:
                 if response.status != 200:
                     text = await response.text()

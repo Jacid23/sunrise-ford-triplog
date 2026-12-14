@@ -95,19 +95,39 @@ After the download:
 
 # Triplog Panel Map
 
-The map in the **Triplog** sidebar panel is drawn in your browser. While it is
-shown, your browser loads:
+The **Triplog** sidebar automatically loads a street map when there are GPS
+stops or a route to show. GPS-only trips and the weekly stop overview use
+Home Assistant's map component and tile service when available. Triplog
+passes stop labels and coordinates to the component in your browser. It
+does not create any tracked entities. When a drive has no saved route,
+the panel can read positions for the configured vehicle tracker from
+Home Assistant history for the displayed period. It uses only fixes
+within each drive. The amber lines use those fixes in the browser.
+
+If **OSRM route smoothing** is enabled with a server URL, opening a map
+also requests estimated roads for drives without a saved track. The
+configured server receives the departure and arrival coordinates only.
+Triplog caches up to 128 estimated lines in memory per vehicle.
+
+For a single drive without a road route, **Estimate route → Send once**
+asks [FOSSGIS](https://routing.openstreetmap.de/about.html) for directions
+using that drive's endpoints. Its server logs the request and receives
+the browser's IP address. Canceling sends nothing to this service.
+There is no automatic public lookup or bulk export. The browser keeps
+the result for the current view only. Offline mode skips both lookups.
+
+Recorded and estimated routes, Swiss aerial imagery and browsers without the required
+Home Assistant map support use a standalone map. This loads:
 
 - the MapLibre map library from jsDelivr (`cdn.jsdelivr.net`),
 - map tiles from OpenFreeMap (`tiles.openfreemap.org`),
 - for **Aerial imagery (Switzerland)**, tiles from swisstopo (`wmts.geo.admin.ch`).
 
-These services receive your browser's IP address and the tiles being
-requested. Because the map is centred on the displayed route, the requested
-tiles reveal the approximate area of that route. The route coordinates
-themselves are not sent; the route line is drawn locally in the browser. The
-rest of the panel, including the timeline and statistics, works without these
-services.
+Tile requests reveal the approximate viewed area. Standalone map providers
+also receive your browser's IP address. The stop labels and route lines are
+drawn locally. Choose **Offline stops** in the map menu to disable street
+map requests for subsequent views in this browser. The offline grid shows
+the GPS positions with approximate links between each drive's endpoints.
 
 ---
 

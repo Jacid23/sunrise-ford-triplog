@@ -12,7 +12,9 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
-from .const import BUILD, CONF_ODOMETER, CONF_TRACKER, DOMAIN
+from .const import BUILD, CONF_ODOMETER, CONF_OSRM_ENABLED, CONF_OSRM_URL, CONF_TRACKER, DOMAIN
+from .osrm_client import FordTriplogOSRMClient
+from .route_estimates import add_estimates
 from .customer_api import async_customers, directory_for, store_for
 from .customers import endpoint as trip_endpoint
 from .customers import named_business, street_address
@@ -20,6 +22,8 @@ from .journey import build_pause_id
 from .location_label import short_location, us_address
 from .route_history import async_build_route_feature_collection
 from .utils import format_address_short
+from .visit_timeline import adjacent_days, archive_stops, normalize_distance, review_drive, stop_rows
+from .visit_export import export_period
 
 _PANEL_PATH = "sunrise-ford-triplog-logbook"
 _SCRIPT_PATH = f"/{DOMAIN}/logbook.js"
@@ -82,6 +86,7 @@ def _timestamp(value):
     vol.Optional("entry_id"): str,
     vol.Optional("date"): str,
     vol.Optional("period"): vol.In(("day", "week")),
+    vol.Optional("export"): vol.In(("xlsx", "csv")),
 })
 @websocket_api.async_response
 async def async_logbook(hass, connection, msg):
@@ -109,6 +114,9 @@ async def async_logbook(hass, connection, msg):
     directory_warning = False
     matches = {}
     map_trips = {}
+    ignored = []
+    neighbors = None
+    pauses = {}
 
     def item_location(item, endpoint):
         if item is None:
@@ -129,8 +137,18 @@ async def async_logbook(hass, connection, msg):
             directory_warning = True
             directory = directory_for(hass, runtime, {"customers": []})
         archived = await runtime["journey_storage"].get_all_journeys()
-        # Resolve only the requested trips and cross-midnight journey neighbors.
-        relevant = set()
+        def local_time(value):
+            stamp = _timestamp(value)
+            return dt_util.as_local(stamp) if stamp else None
+
+        odometer = (runtime.get("config") or {}).get(CONF_ODOMETER)
+        sensor = hass.states.get(odometer) if odometer else None
+        miles = bool(sensor and sensor.attributes.get("unit_of_measurement") == "mi")
+        raw = await runtime["history"].get_all_trips()
+        drives, ignored, spans = archive_stops(raw, directory, local_time, days)
+        if len(days) == 1:
+            neighbors = adjacent_days(drives, selected_date, local_time)
+        relevant = {t["trip_id"] for _, _, a, b in spans for t in (a, b) if t}
         for journey in archived:
             if str(journey.date) in dates:
                 relevant.update(journey.trip_ids)
@@ -147,7 +165,7 @@ async def async_logbook(hass, connection, msg):
                     "type": kind, "start_time": start.isoformat(), **details,
                 }))
 
-        for trip in await runtime["history"].get_all_trips():
+        for trip in drives:
             start = _timestamp(trip.get("start_time"))
             if trip.get("trip_id") not in relevant and (
                 not start or dt_util.as_local(start).date() not in days
@@ -160,6 +178,8 @@ async def async_logbook(hass, connection, msg):
                     "average_speed_kmh",
                 )
             }
+            normalize_distance(trip, details, miles)
+            details["review"] = review_drive(trip, details)
             end = _timestamp(details["end_time"])
             details["end_time"] = end.isoformat() if end else None
             for endpoint in ("start", "end"):
@@ -179,13 +199,12 @@ async def async_logbook(hass, connection, msg):
                 details[f"{endpoint}_location"] = us_address(fields) or short_location(
                     address if isinstance(address, str) else None
                 )
-            if details["trip_id"]:
-                if details["trip_id"] in relevant:
-                    map_trips[details["trip_id"]] = details
+            if details["trip_id"] and start:
+                details["start_time"] = start.isoformat()
+                map_trips[details["trip_id"]] = details
                 trip_locations[details["trip_id"]] = (
                     details["start_location"], details["end_location"],
                 )
-            add_row("trip", trip.get("start_time"), **details)
 
         for journey in archived:
             summary = None
@@ -214,7 +233,8 @@ async def async_logbook(hass, connection, msg):
                     map_trips[trip_id] for trip_id in journey.trip_ids if trip_id in map_trips
                 ]
                 summary["stages"] = []
-                journeys.append(summary)
+                if summary["map_trips"]:
+                    journeys.append(summary)
             for index, current in enumerate(journey.items):
                 if summary is not None:
                     timestamp = _timestamp(current.start_time)
@@ -244,14 +264,25 @@ async def async_logbook(hass, connection, msg):
                         "location": override.get("location") or location,
                         "title": override.get("title"), "duration_seconds": duration,
                     })
-                add_row(
-                    "pause", current.end_time,
-                    journey_id=journey.journey_id,
-                    pause_id=pause_id,
-                    duration_seconds=duration,
-                    detected_location=location,
-                    details=override,
-                )
+                pauses[current.item_id, following.item_id] = {
+                    "journey_id": journey.journey_id, "pause_id": pause_id, "details": override,
+                }
+
+        for stop in stop_rows(spans, map_trips, days, pauses):
+            rows.append((_timestamp(stop["start_time"]).timestamp(), stop))
+        for trip in drives:
+            if trip.get("trip_id") in map_trips:
+                add_row("trip", **map_trips[trip["trip_id"]])
+
+    journeys.sort(key=lambda item: item["start_time"] or "")
+    ordered = [row for _, row in sorted(rows, key=lambda item: item[0])]
+    if msg.get("export"):
+        if directory_warning:
+            connection.send_error(msg["id"], "unavailable", "Reload the directory before exporting.")
+            return
+        file = await hass.async_add_executor_job(export_period, ordered, dates, msg["export"], dt_util.as_local)
+        connection.send_result(msg["id"], file)
+        return
 
     connection.send_result(msg["id"], {
         "vehicles": vehicles,
@@ -263,7 +294,9 @@ async def async_logbook(hass, connection, msg):
         "date": selected_date.isoformat(),
         "days": dates,
         "journeys": journeys,
-        "rows": [row for _, row in sorted(rows, key=lambda item: item[0])],
+        "rows": ordered,
+        "ignored": ignored,
+        "neighbors": neighbors,
     })
 
 
@@ -272,6 +305,9 @@ async def async_logbook(hass, connection, msg):
     vol.Required("type"): f"{DOMAIN}/logbook/route",
     vol.Required("entry_id"): str,
     vol.Exclusive("trip_id", "route_target"): vol.All(str, vol.Length(min=1)),
+    vol.Exclusive("trip_ids", "route_target"): vol.All(
+        [vol.All(str, vol.Length(min=1, max=256))], vol.Length(min=1, max=100)
+    ),
     vol.Exclusive("journey_id", "route_target"): vol.All(str, vol.Length(min=1)),
 })
 @websocket_api.async_response
@@ -288,12 +324,19 @@ async def async_logbook_route(hass, connection, msg):
             connection.send_error(msg["id"], "not_found", "Journey is unavailable")
             return
         trip_ids = journey.trip_ids
+    elif "trip_ids" in msg:
+        trip_ids = list(dict.fromkeys(msg["trip_ids"]))
     elif "trip_id" in msg:
         trip_ids = [msg["trip_id"]]
     else:
         connection.send_error(msg["id"], "invalid_format", "Select a trip or journey")
         return
     route = await async_build_route_feature_collection(runtime["route_storage"], trip_ids)
+    config = runtime.get("config") or {}
+    route["tracker"] = config.get(CONF_TRACKER)
+    if config.get(CONF_OSRM_ENABLED) and config.get(CONF_OSRM_URL):
+        client = FordTriplogOSRMClient(hass, config[CONF_OSRM_URL], timeout_seconds=3)
+        await add_estimates(runtime, trip_ids, route["features"], client)
     connection.send_result(msg["id"], route)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.3.0 (build 33001)
+
+- **Timeline** puts stops first. Use **+** on a stop to link its addresses and GPS points to a customer or known place. Tap a drive's duration to see its departure and arrival. Day arrows skip dates without travel.
+- **Overnight visits** show the full stay on each date. Excel and CSV count each visit once on its arrival date and keep numeric hours without half-hour rounding. Normal hours are Monday through Friday, 9 AM to 5 PM in Home Assistant's time zone.
+- **Stationary starts** with matching odometer and GPS evidence are grouped for review. Archived records stay intact. The panel also corrects distance display for vehicles that report odometer readings in miles.
+- **Maps** open automatically. Saved tracks take priority. A dashed teal line shows an estimated road route between vehicle endpoints. Estimates never change mileage, time or billing.
+
 ## 3.2.0 (build 32001)
 
 - Added Known places for home, hotels and other regular stops. Link several addresses or GPS pins to one place or customer from Locations.

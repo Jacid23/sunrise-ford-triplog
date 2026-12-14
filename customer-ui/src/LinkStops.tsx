@@ -29,13 +29,21 @@ function addLocations(record: Customer, points: Stop[]) {
 }
 
 type Props = {
+  suggestedId?: string;
   points: Stop[];
   place: boolean;
   records: Customer[];
   review: (record: Customer) => void;
   cancel: () => void;
 };
-export function LinkStops({ points, place, records, review, cancel }: Props) {
+export function LinkStops({
+  points,
+  place,
+  records,
+  review,
+  cancel,
+  suggestedId,
+}: Props) {
   const home = records.find(
     (c) => c.timelineCategory === "home" || c.name.toLowerCase() === "home",
   );
@@ -44,9 +52,10 @@ export function LinkStops({ points, place, records, review, cancel }: Props) {
   const [choice, select] = useState(
     homeStop
       ? home?.id || ":home"
-      : existing
-        ? records.find((c) => c.name === existing.name)?.id || ""
-        : "",
+      : (records.find((c) => c.id === suggestedId)?.id ??
+          (existing
+            ? records.find((c) => c.name === existing.name)?.id || ""
+            : "")),
   );
   const noun = place ? "known place" : "customer";
   function prepare() {

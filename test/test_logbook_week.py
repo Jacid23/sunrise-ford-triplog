@@ -36,6 +36,12 @@ def test_local_week():
     )
     hass = SimpleNamespace(data={"test": {"car": runtime}})
     env = dict(
+        CONF_ODOMETER="odometer",
+        archive_stops=lambda trips, *_: (trips, [], []),
+        stop_rows=lambda *_: [],
+        normalize_distance=lambda *_: None,
+        review_drive=lambda *_: False,
+        adjacent_days=lambda *_: None,
         date=date,
         timedelta=timedelta,
         DOMAIN="test",
