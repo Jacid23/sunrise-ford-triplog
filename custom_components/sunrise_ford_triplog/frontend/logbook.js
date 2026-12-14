@@ -93,15 +93,25 @@ const STYLE = `
   .customer-link::before { content:""; width:.55rem; height:.55rem; border-radius:50%; flex:none;
     background:var(--customer-color,var(--tl-accent)); }
   .chip.customer { border-inline-start:4px solid var(--customer-color); color:inherit; }
-  :host { display: block; min-height: 100%; color: var(--primary-text-color);
-    background: var(--lovelace-background, var(--primary-background-color));
+  :host { display: grid; grid-template-columns: minmax(0, 1fr); isolation: isolate;
+    color: var(--primary-text-color);
     --tl-radius: var(--ha-card-border-radius, 12px);
     --tl-card: var(--card-background-color, var(--ha-card-background));
     --tl-line: var(--divider-color);
     --tl-muted: var(--secondary-text-color);
     --tl-accent: var(--primary-color);
     --tl-soft: var(--secondary-background-color); }
-  main { margin: auto; max-width: 84rem; padding: 0 1rem 2rem; }
+  /* Share the panel width, but size the wallpaper independently of the results.
+     Sticky positioning keeps the image inside the panel as Home Assistant scrolls. */
+  :host::before {
+    content: ""; grid-area: 1 / 1; align-self: start;
+    position: sticky; top: 0; height: 100vh; height: 100dvh;
+    z-index: -1; pointer-events: none;
+    background: var(--lovelace-background, var(--primary-background-color));
+    background-size: cover; background-repeat: no-repeat; background-attachment: scroll;
+  }
+  main { grid-area: 1 / 1; align-self: start; box-sizing: border-box;
+    width: 100%; max-width: 86rem; margin: 0 auto; padding: 0 1rem 2rem; }
   header { display: flex; align-items: center; gap: .5rem; min-height: 56px; }
   header h1 { flex: 1; }
   .vehicle-picture { height: 64px; max-width: 12rem; object-fit: contain; margin-block: .25rem; }

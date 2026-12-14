@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.1 (build 31101)
+
+- Fixed the Home Assistant theme background ending below short pages or changing scale as records load. The wallpaper now fills the visible Triplog panel and stays in place while Timeline, Locations and Customers scroll.
+
 ## 3.1.0 (build 31001)
 
 - Added an admin-only customer directory with search, multiple GPS pins per site, aliases, contacts, category, color, notes, history and JSON import/export.
