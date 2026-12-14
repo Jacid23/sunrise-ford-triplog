@@ -12,6 +12,7 @@ from typing import Any
 
 from .const import GENERATOR, VERSION, TRIP_SCHEMA_VERSION
 from .utils import optional_float
+from .vehicle_timing import elapsed
 
 
 class Trip:
@@ -34,9 +35,10 @@ class Trip:
         self.average_speed_kmh=data.get("average_speed_kmh")
         self.notes=data.get("notes")
         self.tags=data.get("tags",[])
+        self.timing = dict(data.get("timing") or {})
 
-    def start(self, odometer=None, latitude=None, longitude=None, address=None):
-        now = dt_util.now()
+    def start(self, odometer=None, latitude=None, longitude=None, address=None, *, at=None):
+        now = at or dt_util.now()
         self.trip_id=now.strftime("%Y%m%dT%H%M%S")
         self.created = now.isoformat()
         self.start_time=now.isoformat()
@@ -58,7 +60,7 @@ class Trip:
         if self.start_time and self.end_time:
             s=datetime.fromisoformat(self.start_time.replace("Z","+00:00"))
             e=datetime.fromisoformat(self.end_time.replace("Z","+00:00"))
-            self.duration_seconds=int((e-s).total_seconds())
+            self.duration_seconds=elapsed(s,e,self.timing)
         if self.start_odometer is not None and self.end_odometer is not None:
             self.distance_km=round(self.end_odometer-self.start_odometer,1)
         if self.distance_km and self.duration_seconds:
@@ -86,6 +88,7 @@ class Trip:
             "average_speed_kmh":self.average_speed_kmh,
             "notes":self.notes,
             "tags":self.tags,
+            **({"timing": dict(self.timing)} if self.timing else {}),
             "generator": GENERATOR,
             "version": VERSION
         }
@@ -98,5 +101,6 @@ class Trip:
             "start_longitude", "end_latitude", "end_longitude",
             "start_address", "end_address", "distance_km",
             "duration_seconds", "average_speed_kmh", "notes", "tags",
+            "timing",
         }
         return cls(**{key: value for key, value in dict(data).items() if key in known})

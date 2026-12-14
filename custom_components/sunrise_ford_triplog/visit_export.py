@@ -1,8 +1,8 @@
 """Numeric, arrival-date exports for the selected vehicle and calendar period."""
 
+import csv
 from base64 import b64encode
 from collections import defaultdict
-import csv
 from datetime import datetime
 from io import BytesIO, StringIO
 
@@ -65,14 +65,18 @@ def records(rows, local):
                 None,
                 None,
                 None,
-                state,
+                "Google Timeline"
+                if r.get("timeline") and state == "Complete"
+                else "Estimated departure · Ford"
+                if r.get("estimated_departure") and state == "Complete"
+                else state,
                 r["address"],
                 info.get("note"),
                 r["visit_id"],
             ]
         elif r["type"] == "trip":
 
-            def label(side):
+            def label(side, r=r):
                 return (
                     (r.get(side + "_match") or {}).get("name")
                     or r.get(side + "_business")
@@ -93,7 +97,13 @@ def records(rows, local):
                 km / KM_PER_MILE if km is not None else None,
                 label("start"),
                 label("end"),
-                "Review nearby drive"
+                "Google Timeline · estimated leg miles"
+                if r.get("timeline")
+                else "Estimated departure · Ford"
+                if r.get("parked_start")
+                else "Ignition-off pauses excluded"
+                if r.get("pause_seconds")
+                else "Review nearby drive"
                 if r.get("review")
                 else "Complete"
                 if r.get("end_time")

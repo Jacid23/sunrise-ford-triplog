@@ -469,6 +469,7 @@ async def async_setup_entry(
     )
 
     coordinator.journey_rebuilder = journey_rebuilder
+    await coordinator.async_reconcile_ignition()
 
     await async_register_services(hass)
 

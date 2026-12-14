@@ -1,8 +1,8 @@
 """Derive customer activity from the archive without manufacturing journeys."""
 
 from .customers import endpoint, named_business, street_address
-from .visit_timeline import archive_stops, split_hours
 from .location_label import us_address
+from .visit_timeline import archive_stops, split_hours
 
 
 def visit_history(trips, directory, local_time):
@@ -10,7 +10,7 @@ def visit_history(trips, directory, local_time):
     events = []
     _, _, spans = archive_stops(trips, directory, local_time)
     for arrival, departure, before, after in spans:
-        side = "end" if arrival else "start"
+        side = "end" if before else "start"
         trip = before or after
         stamp = arrival or departure
         coords, label, fields = endpoint(trip, side)

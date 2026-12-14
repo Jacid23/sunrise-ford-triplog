@@ -19,11 +19,13 @@ type Fix = {
   match?: Match;
 };
 type Base = {
+  timeline?: boolean;
   day: string;
   start_time: string;
   duration_seconds: number | null;
 };
 type Visit = Base & {
+  estimated_departure?: boolean;
   type: "stop";
   visit_id: string;
   name: string;
@@ -50,6 +52,8 @@ type Drive = Base & {
   end_time?: string;
   distance_km: number | null;
   average_speed_kmh: number | null;
+  parked_start?: string;
+  pause_seconds?: number;
   start_location?: string;
   end_location?: string;
   review?: boolean;
@@ -180,6 +184,7 @@ function VisitCard({ visit: v, host }: { visit: Visit; host: Host }) {
           <div>
             <div className="kind">
               {type}
+              {v.timeline && " · Google Timeline"}
               {v.continuation && t(" · Continued", " · Fortsetzung")}
             </div>
             <h3>
@@ -217,7 +222,11 @@ function VisitCard({ visit: v, host }: { visit: Visit; host: Host }) {
             {v.arrival ? host.stamp(v.arrival) : t("Unknown", "Unbekannt")}
           </div>
           <div>
-            <small>{t("Departed", "Abfahrt")}</small>
+            <small>
+              {v.estimated_departure
+                ? t("Estimated departure", "Geschätzte Abfahrt")
+                : t("Departed", "Abfahrt")}
+            </small>
             {v.departure
               ? host.stamp(v.departure)
               : t("Not recorded", "Nicht erfasst")}
@@ -288,12 +297,40 @@ function DriveRow({ drive: d, host }: { drive: Drive; host: Host }) {
               : t("Details", "Details")}
           </summary>
           <dl>
+            {d.timeline && (
+              <>
+                <dt>{t("Source", "Quelle")}</dt>
+                <dd>
+                  Google Timeline ·{" "}
+                  {t("Estimated leg distance", "Geschätzte Teilstrecke")}
+                </dd>
+              </>
+            )}
             <dt>{t("From", "Start")}</dt>
             <dd>{d.start_location || from}</dd>
             <dt>{t("To", "Ziel")}</dt>
             <dd>{d.end_location || to}</dd>
-            <dt>{t("Departed", "Abfahrt")}</dt>
+            <dt>
+              {d.parked_start
+                ? t("Estimated departure", "Geschätzte Abfahrt")
+                : t("Departed", "Abfahrt")}
+            </dt>
             <dd>{host.stamp(d.start_time)}</dd>
+            {d.parked_start && (
+              <>
+                <dt>{t("Ignition on", "Zündung an")}</dt>
+                <dd>
+                  {host.stamp(d.parked_start)} ·{" "}
+                  {t("Parked time excluded", "Standzeit abgezogen")}
+                </dd>
+              </>
+            )}
+            {!!d.pause_seconds && (
+              <>
+                <dt>{t("Pauses excluded", "Pausen abgezogen")}</dt>
+                <dd>{host.duration(d.pause_seconds)}</dd>
+              </>
+            )}
             <dt>{t("Arrived", "Ankunft")}</dt>
             <dd>{d.end_time ? host.stamp(d.end_time) : "—"}</dd>
             {d.duration_seconds != null && (
@@ -329,8 +366,14 @@ function Timeline({ rows, days, ignored, host }: Props) {
   return (
     <>
       <style>{styles}</style>
+      {!rows.length && (
+        <div className="empty">
+          {t("No arrivals or departures.", "Keine Ankünfte oder Abfahrten.")}
+        </div>
+      )}
       {days.map((day) => {
         const entries = rows.filter((r) => r.day === day);
+        if (!entries.length) return null;
         const stationary = ignored.filter((r) => r.day === day);
         const trips = entries.filter((r) => r.type === "trip");
         const count = entries.length - trips.length;
@@ -352,26 +395,15 @@ function Timeline({ rows, days, ignored, host }: Props) {
                 </button>
               </h2>
             )}
-            {entries.length > 0 ? (
-              <ol className="visit-list">
-                {entries.map((r) =>
-                  r.type === "stop" ? (
-                    <VisitCard key={r.visit_id} visit={r} host={host} />
-                  ) : (
-                    <DriveRow key={r.trip_id} drive={r} host={host} />
-                  ),
-                )}
-              </ol>
-            ) : (
-              days.length === 1 && (
-                <div className="empty">
-                  {t(
-                    "No confirmed visits or drives.",
-                    "Keine Aufenthalte oder Fahrten.",
-                  )}
-                </div>
-              )
-            )}
+            <ol className="visit-list">
+              {entries.map((r) =>
+                r.type === "stop" ? (
+                  <VisitCard key={r.visit_id} visit={r} host={host} />
+                ) : (
+                  <DriveRow key={r.trip_id} drive={r} host={host} />
+                ),
+              )}
+            </ol>
             {!!stationary.length && (
               <details className="parked">
                 <summary>

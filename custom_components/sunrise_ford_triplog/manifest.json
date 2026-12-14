@@ -23,5 +23,5 @@
     "pypdf==5.9.0",
     "XlsxWriter==3.2.9"
   ],
-  "version": "3.3.0"
+  "version": "3.4.0"
 }

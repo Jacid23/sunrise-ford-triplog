@@ -488,7 +488,10 @@ vehicle and a day, or step through days with the arrows.
 - **Timeline** puts stops first. Select **+** to link a stop to a customer
   or known place. Tap the duration to see a drive's departure and arrival.
 - **Export** saves numeric hours in Excel or CSV. Overnight visits appear
-  on each date and count once on the arrival date.
+  on arrival and departure dates and count once on arrival.
+- **Automatic timing** subtracts short ignition-off pauses. When compatible
+  FordPass signals confirm a long parked start, the panel shows an estimated
+  departure and keeps the original ignition time in drive details.
 - **Map** opens automatically. Select a pin to zoom in. Saved tracks take
   priority. **Estimate route** draws a possible road route between vehicle
   endpoints without changing mileage or billing. See the

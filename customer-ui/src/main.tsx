@@ -30,6 +30,7 @@ function Workspace({ host, guard }: { host: Host; guard: Guard }) {
     (state?.customers ?? []).filter((c) => (c.kind === "place") === place);
   const [pending, ask] = useState<Customer[]>();
   const form = useRef<HTMLDivElement>(null);
+  const previousChoice = useRef<HTMLElement | null>(null);
   const customers = records(data);
   const saved = customers.find((c) => c.id === draft?.id);
   const dirty =
@@ -44,15 +45,20 @@ function Workspace({ host, guard }: { host: Host; guard: Guard }) {
   }, [data]);
   function open(c?: Customer) {
     if (busy || !leave(dirty)) return;
+    if (target)
+      previousChoice.current = form.current?.querySelector(":focus") ?? null;
     edit(c);
-    link(undefined);
     fail("");
     notify("");
     ask(undefined);
     if (c)
-      requestAnimationFrame(() =>
-        form.current?.scrollIntoView({ block: "nearest" }),
-      );
+      requestAnimationFrame(() => {
+        if (target)
+          form.current
+            ?.querySelector<HTMLElement>(".link-review")
+            ?.focus({ preventScroll: true });
+        form.current?.scrollIntoView({ block: target ? "start" : "nearest" });
+      });
   }
   async function run(action = "list", payload?: unknown) {
     if (guard.busy) return;
@@ -80,11 +86,12 @@ function Workspace({ host, guard }: { host: Host; guard: Guard }) {
                 (c) => c.id === (draft?.id || records(next).at(-1)?.id),
               )
             : records(next)[0];
-        edit(record);
+        const keepLink = action === "import" && !!target;
+        edit(keepLink ? undefined : record);
         ask(undefined);
         search("");
         onlyMissing(false);
-        link(undefined);
+        if (!keepLink) link(undefined);
         const added = records(next).length - customers.length;
         notify(
           action === "save"
@@ -159,7 +166,59 @@ function Workspace({ host, guard }: { host: Host; guard: Guard }) {
     .filter((c) => !withoutPins || c.timelineLocations.length === 0)
     .filter((c) => matches(q, c.name, c.contact, c.notes, ...c.timelineAliases))
     .sort((a, b) => a.name.localeCompare(b.name));
-  return (
+  const importer = (
+    <div className="controls">
+      <label>
+        Import {plural}
+        <input
+          disabled={dirty || busy}
+          type="file"
+          accept=".json,application/json"
+          onChange={(e) => {
+            void read(e.target.files?.[0]);
+            e.target.value = "";
+          }}
+        />
+      </label>
+      {pending && (
+        <>
+          <p>
+            Import {pending.length} records? Existing names and IDs will be
+            skipped.
+          </p>
+          <button
+            disabled={dirty || busy}
+            onClick={() => run("import", pending)}
+          >
+            Confirm import
+          </button>
+          <button disabled={busy} onClick={() => ask(undefined)}>
+            Cancel import
+          </button>
+        </>
+      )}
+    </div>
+  );
+  const editor = draft && (
+    <RecordForm
+      key={draft.id}
+      record={draft}
+      change={edit}
+      busy={busy}
+      dirty={dirty}
+      linking={!!target}
+      cancel={() => {
+        edit(target ? undefined : (saved ?? blank(place)));
+        if (target) {
+          fail("");
+          requestAnimationFrame(() => previousChoice.current?.focus());
+        }
+      }}
+      save={() => run("save", draft)}
+      remove={() => run("delete", draft.id)}
+    />
+  );
+  const feedback = (
     <>
       {error && (
         <p className="feedback" role="alert">
@@ -171,16 +230,41 @@ function Workspace({ host, guard }: { host: Host; guard: Guard }) {
           {message}
         </p>
       )}
-      {target && (
-        <LinkStops
-          suggestedId={host.target?.id}
-          points={target}
-          place={place}
-          records={customers}
-          review={open}
-          cancel={() => link(undefined)}
-        />
-      )}
+    </>
+  );
+  if (target)
+    return (
+      <>
+        {feedback}
+        <div ref={form}>
+          <div hidden={!!editor}>
+            <LinkStops
+              suggestedId={host.target?.id}
+              points={target}
+              place={place}
+              records={customers}
+              busy={busy}
+              importer={importer}
+              review={open}
+              cancel={() => {
+                ask(undefined);
+                link(undefined);
+                fail("");
+                notify("");
+              }}
+            />
+          </div>
+          {editor && (
+            <div className="link-review" tabIndex={-1}>
+              {editor}
+            </div>
+          )}
+        </div>
+      </>
+    );
+  return (
+    <>
+      {feedback}
       <div className="workspace">
         <section className="box directory">
           <div className="row">
@@ -248,33 +332,7 @@ function Workspace({ host, guard }: { host: Host; guard: Guard }) {
             )}
           </div>
           <div className="controls">
-            <label>
-              Import {plural}
-              <input
-                disabled={dirty || busy}
-                type="file"
-                accept=".json,application/json"
-                onChange={(e) => {
-                  void read(e.target.files?.[0]);
-                  e.target.value = "";
-                }}
-              />
-            </label>
-            {pending && (
-              <>
-                <p>
-                  Import {pending.length} records? Existing names and IDs will
-                  be skipped.
-                </p>
-                <button
-                  disabled={dirty || busy}
-                  onClick={() => run("import", pending)}
-                >
-                  Confirm import
-                </button>
-                <button onClick={() => ask(undefined)}>Cancel</button>
-              </>
-            )}
+            {importer}
             {!!customers.length && (
               <button disabled={busy} onClick={exportData}>
                 Export saved {plural}
@@ -283,18 +341,7 @@ function Workspace({ host, guard }: { host: Host; guard: Guard }) {
           </div>
         </section>
         <div className="editor" ref={form}>
-          {draft ? (
-            <RecordForm
-              key={draft.id}
-              record={draft}
-              change={edit}
-              busy={busy}
-              dirty={dirty}
-              cancel={() => edit(saved ?? blank(place))}
-              save={() => run("save", draft)}
-              remove={() => run("delete", draft.id)}
-            />
-          ) : (
+          {editor || (
             <p>
               Select a {noun} or add one to connect stops across your timeline.
             </p>

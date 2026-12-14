@@ -24,6 +24,7 @@ from .geo import FordTriplogGeo
 from .history import FordTriplogHistory
 from .storage import FordTriplogStorage
 from .trip import Trip
+from . import vehicle_timing
 from .utils import optional_float
 from .fordpass_gps_timestamp import (
     gps_sensor_entity_id,
@@ -109,6 +110,8 @@ class FordTriplogCoordinator(DataUpdateCoordinator):
         self.vehicle_state: dict[str, Any] = {}
 
         self.last_ignition = False
+        self._transitions = asyncio.Lock()
+        self._timing_entities = vehicle_timing.paired_signals(config.get(CONF_TRACKER))
 
         self.remove_listener = None
 
@@ -117,6 +120,7 @@ class FordTriplogCoordinator(DataUpdateCoordinator):
         # still archiving the previous trip. Do not drop that new start.
         self._smart_trip_finalizing = False
         self._trip_start_deferred = False
+        self._deferred_edge = None
 
         # Coalesce rapid coordinator publishes. FordPass/Home Assistant can
         # update several watched entities within a few milliseconds. The
@@ -393,6 +397,7 @@ class FordTriplogCoordinator(DataUpdateCoordinator):
 
             if isinstance(recovery, dict) and recovery.get("paused"):
                 self._restore_smart_trip_recovery(recovery)
+            self.last_ignition = self.current_trip is not None
 
 
         entities = [
@@ -401,6 +406,7 @@ class FordTriplogCoordinator(DataUpdateCoordinator):
                 self.config.get("odometer"),
                 self.config.get("tracker"),
                 self._fordpass_gps_sensor_entity,
+                *self._timing_entities.values(),
             ) if e
         ]
 
@@ -541,6 +547,13 @@ class FordTriplogCoordinator(DataUpdateCoordinator):
             entity_id = self.config.get(key)
             st = self.hass.states.get(entity_id) if entity_id else None
             data[key] = st.state if st else None
+            data[key + "_time"] = st.attributes.get("updateTime") if st else None
+
+        for key, entity_id in self._timing_entities.items():
+            st = self.hass.states.get(entity_id)
+            if st:
+                data[key] = str(st.state).lower()
+                data[key + "_changed"] = st.last_changed
 
         tracker_entity_id = self.config.get("tracker")
         tracker = (
@@ -579,6 +592,29 @@ class FordTriplogCoordinator(DataUpdateCoordinator):
 
 
 
+    async def async_reconcile_ignition(self):
+        """Reconcile a saved trip even when there is no new ignition edge."""
+        state = self._read_vehicle_state()
+        on = vehicle_timing.ignition(state.get("ignition"))
+        if on is None or on == self.last_ignition:
+            return
+        now = dt_util.now()
+        previous = vehicle_timing.stamp(self.current_trip.start_time) if self.current_trip else None
+        at = vehicle_timing.edge_time(now, state.get("ignition_time"), previous)
+        await self._ignition_edge(on, state, dt_util.as_local(at))
+
+    async def _ignition_edge(self, on, state, at):
+        # Claim before awaiting I/O. A quick OFF during address lookup must
+        # finish the same trip, and an ON during stabilization must resume it.
+        self.last_ignition = on
+        if not on:
+            self._capture_ignition_off_parking_position(state, at=at)
+        async with self._transitions:
+            if on:
+                await self.start_trip(at=at, snapshot=state)
+            else:
+                await self.finish_trip(at=at)
+
     async def _state_changed(self, event: Event):
         event_entity_id = event.data.get("entity_id")
         if event_entity_id in (
@@ -589,53 +625,31 @@ class FordTriplogCoordinator(DataUpdateCoordinator):
         self.vehicle_state = self._read_vehicle_state()
         self._evaluate_vehicle_source_health()
 
-        ignition_raw = self.vehicle_state.get("ignition")
-        ignition_state = str(ignition_raw or "").strip().lower()
-        ignition_unknown = ignition_state in (
-            "", "unknown", "unavailable", "unsupported", "none", "null"
-        )
-        ignition = (
-            None
-            if ignition_unknown
-            else ignition_state in ("on", "true", "1", "running")
-        )
-
-        # Claim state transitions before awaiting any handler. Multiple watched
-        # Home Assistant entities can update within a few milliseconds. If the
-        # previous state were updated only after an await, a second callback
-        # could observe the same edge and start/finish the same Trip twice.
-        # Unknown/unavailable source states are not transitions.
-        trip_started = ignition is True and not self.last_ignition
-        trip_stopped = ignition is False and self.last_ignition
-
-        # Capture the ignition-OFF position BEFORE any awaited trip
-        # handlers. Use the event timestamp, not the later Smart Trip timeout.
-        if trip_stopped:
-            self._capture_ignition_off_parking_position(
-                self.vehicle_state, at=event.time_fired
-            )
+        # Several Ford events can land before callbacks run. Preserve the
+        # ignition event's state and sample time, even if a later edge arrived.
+        if event_entity_id == self.config.get(CONF_IGNITION):
+            source = event.data.get("new_state")
+            if source is None:
+                return
+            self.vehicle_state["ignition"] = source.state
+            self.vehicle_state["ignition_time"] = source.attributes.get("updateTime")
+        ignition = vehicle_timing.ignition(self.vehicle_state.get("ignition"))
+        at = dt_util.as_local(event.time_fired)
+        if ignition is not None and ignition != self.last_ignition:
+            previous = vehicle_timing.stamp(self.current_trip.start_time) if self.current_trip and not ignition else None
+            at = vehicle_timing.edge_time(at, self.vehicle_state.get("ignition_time"), previous)
+            await self._ignition_edge(ignition, self.vehicle_state, dt_util.as_local(at))
         elif (
             event_entity_id in (
                 self.config.get("tracker"), self._fordpass_gps_sensor_entity
             )
             and ignition is False
-            and not trip_started
         ):
             self._refresh_parked_position(self.vehicle_state)
-
-        if ignition is not None:
-            self.last_ignition = ignition
-        else:
-            _LOGGER.debug(
-                "Ignoring unavailable ignition state for transition handling: %r",
-                ignition_raw,
-            )
-
-        # Trip handling
-        if trip_started:
-            await self.start_trip()
-        elif trip_stopped:
-            await self.finish_trip()
+        elif ignition and self.current_trip and not self._smart_trip_finalizing and not self._transitions.locked():
+            if vehicle_timing.observe(self.current_trip, self.vehicle_state, at):
+                async with self._transitions:
+                    await self.storage.save_current_trip(self.current_trip.to_dict())
 
         self._schedule_coordinator_update(self.vehicle_state)
 
@@ -1259,12 +1273,14 @@ class FordTriplogCoordinator(DataUpdateCoordinator):
 
         return True
 
-    async def start_trip(self):
+    async def start_trip(self, *, at=None, snapshot=None):
+        at = at or dt_util.now()
         # The Smart Trip timeout temporarily places the old trip back into
         # current_trip while saving it. A new ignition edge during this window
         # belongs to a *new* trip, not the one being finalized.
-        if self._smart_trip_finalizing:
+        if self._smart_trip_finalizing or (self.trip_pause_data and self.trip_pause_data.end_time):
             self._trip_start_deferred = True
+            self._deferred_edge = (at, snapshot)
             _LOGGER.info(
                 "Ignition ON during Smart Trip finalization; "
                 "deferring new trip start until archive completes"
@@ -1279,6 +1295,7 @@ class FordTriplogCoordinator(DataUpdateCoordinator):
                 self.smart_trip_timer = None
 
             self.current_trip = self.trip_pause_data
+            vehicle_timing.resume(self.current_trip, self.trip_end_time, at)
             self.trip_pause_data = None
             self.trip_pause_time = None
             self.trip_end_time = None
@@ -1303,7 +1320,7 @@ class FordTriplogCoordinator(DataUpdateCoordinator):
         if self.current_trip:
                 return
 
-        state = self._read_vehicle_state()
+        state = dict(snapshot) if snapshot is not None else self._read_vehicle_state()
         self._trip_start_odometer = optional_float(state.get("odometer"))
         raw_start_coord = valid_gps_coordinates(state)
         state, protected_start, origin_reason = self._select_trip_start_gps(state)
@@ -1319,12 +1336,14 @@ class FordTriplogCoordinator(DataUpdateCoordinator):
 
         self.current_trip = Trip()
         self.current_trip.start(
+            at=at,
             odometer=state.get("odometer"),
             latitude=state.get("latitude"),
             longitude=state.get("longitude"),
             address=addr,
         )
 
+        vehicle_timing.begin(self.current_trip, state)
         provisional_start = self._trip_start_gps_is_stale(
             self.current_trip,
             state,
@@ -1344,8 +1363,9 @@ class FordTriplogCoordinator(DataUpdateCoordinator):
 
         await self.storage.save_current_trip(self.current_trip.to_dict())
 
-    async def finish_trip(self):
+    async def finish_trip(self, *, at=None):
         """Pause the trip and capture its end state immediately."""
+        end_time = at or dt_util.now()
 
         # While the Smart Trip timeout saves the previous trip, current_trip
         # temporarily points to that already-ended trip. A rapid ON/OFF edge
@@ -1384,7 +1404,6 @@ class FordTriplogCoordinator(DataUpdateCoordinator):
                 minimum_odometer=trip.start_odometer,
                 timeout=TRIP_END_ODOMETER_TIMEOUT,
             )
-            end_time = dt_util.now()
             # Smart Trip keeps a snapshot from the real OFF edge. Reconcile
             # odometer lag and an accurate pre-OFF route point without waiting
             # for the 180s timeout or touching active trips.
@@ -1454,7 +1473,8 @@ class FordTriplogCoordinator(DataUpdateCoordinator):
         trip_obj = self.current_trip
         trip = trip_obj.to_dict()
 
-        await self.storage.save_trip(trip)
+        if not await self.storage.save_trip(trip):
+            return False
         await self.storage.save_last_trip(trip)
         await self.history.refresh_statistics()
 
@@ -1511,6 +1531,8 @@ class FordTriplogCoordinator(DataUpdateCoordinator):
         self._schedule_coordinator_update(state)
 
         _LOGGER.info("Trip saved successfully")
+        self.hass.bus.async_fire(f"{DOMAIN}_archive_updated")
+        return True
 
 
     @staticmethod
@@ -1934,7 +1956,16 @@ class FordTriplogCoordinator(DataUpdateCoordinator):
                     trip_distance_km=self.current_trip.distance_km,
                 )
 
-            await self._finalize_trip(end_state)
+            if not await self._finalize_trip(end_state):
+                # Keep the completed snapshot separate from a subsequent drive.
+                self.trip_pause_data = self.current_trip
+                self.trip_end_state = end_state
+                self.current_trip = None
+                self.smart_trip_timer = self.hass.loop.call_later(
+                    30, lambda: self.hass.async_create_task(self._smart_trip_timeout())
+                )
+                _LOGGER.error("Trip archive unavailable, retrying in 30 seconds")
+                return
 
             self.trip_pause_time = None
             self.trip_end_time = None
@@ -1946,7 +1977,7 @@ class FordTriplogCoordinator(DataUpdateCoordinator):
             self._smart_trip_finalizing = False
             had_deferred_start = self._trip_start_deferred
             self._trip_start_deferred = False
-            if self.current_trip is None and (
+            if self.current_trip is None and self.trip_pause_data is None and (
                 had_deferred_start or self.last_ignition
             ):
                 latest_ignition = str(
@@ -1958,8 +1989,11 @@ class FordTriplogCoordinator(DataUpdateCoordinator):
                         "ignition still ON (deferred=%s)",
                         had_deferred_start,
                     )
-                    await self.start_trip()
+                    at, snapshot = self._deferred_edge or (None, None)
+                    self._deferred_edge = None
+                    await self.start_trip(at=at, snapshot=snapshot)
                 elif had_deferred_start:
+                    self._deferred_edge = None
                     _LOGGER.info(
                         "Deferred trip start cancelled: ignition no longer ON"
                     )

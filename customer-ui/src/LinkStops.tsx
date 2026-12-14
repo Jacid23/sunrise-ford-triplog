@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { blank, type Customer, type Stop } from "./model";
+import { useState, type ReactNode } from "react";
+import { blank, matches, type Customer, type Stop } from "./model";
 
 function addLocations(record: Customer, points: Stop[]) {
   const pins = record.timelineLocations.slice();
@@ -33,6 +33,8 @@ type Props = {
   points: Stop[];
   place: boolean;
   records: Customer[];
+  importer: ReactNode;
+  busy: boolean;
   review: (record: Customer) => void;
   cancel: () => void;
 };
@@ -40,6 +42,8 @@ export function LinkStops({
   points,
   place,
   records,
+  importer,
+  busy,
   review,
   cancel,
   suggestedId,
@@ -49,67 +53,172 @@ export function LinkStops({
   );
   const homeStop = place && points.some((p) => p.via === "home");
   const existing = place && points.find((p) => p.via === "place");
-  const [choice, select] = useState(
-    homeStop
-      ? home?.id || ":home"
-      : (records.find((c) => c.id === suggestedId)?.id ??
-          (existing
-            ? records.find((c) => c.name === existing.name)?.id || ""
-            : "")),
-  );
+  const [query, search] = useState("");
+  const suggested = homeStop
+    ? home?.id
+    : suggestedId ||
+      (existing && records.find((c) => c.name === existing.name)?.id);
   const noun = place ? "known place" : "customer";
-  function prepare() {
-    const chosen = records.find((c) => c.id === choice);
+  const plural = place ? "known places" : "customers";
+  const eligible = homeStop ? (home ? [home] : []) : records;
+  const results = eligible
+    .filter((c) =>
+      matches(
+        query,
+        c.name,
+        c.contact,
+        ...c.timelineAliases,
+        ...c.businessProfiles.flatMap((p) => [p.name, p.address]),
+      ),
+    )
+    .sort(
+      (a, b) =>
+        Number(b.id === suggested) - Number(a.id === suggested) ||
+        a.name.localeCompare(b.name, undefined, {
+          numeric: true,
+          sensitivity: "base",
+        }),
+    );
+  function create(category?: "home" | "hotel") {
     const fresh = blank(place);
-    if (choice === ":home") {
+    if (category === "home") {
       fresh.name = "Home";
       fresh.timelineCategory = "home";
-    } else if (choice === ":hotel") fresh.timelineCategory = "hotel";
+    } else if (category === "hotel") fresh.timelineCategory = "hotel";
     if (!fresh.name)
       fresh.name = existing ? existing.name || "" : points[0].name || "";
-    review(addLocations(chosen || fresh, points));
+    review(addLocations(fresh, points));
   }
   return (
-    <section className="box linking">
-      <h3>
-        {points.length === 1
-          ? "Link this stop"
-          : "Link " + points.length + " stops"}
-      </h3>
-      <div className="points">
-        {points.map((p, i) => (
-          <div key={i}>
-            <strong>{p.street || p.address || p.name || "GPS point"}</strong>
-            {p.coords && <small>{p.coords.join(", ")}</small>}
+    <div className="linking">
+      <section className="box link-source">
+        <div className="row">
+          <h3>
+            {points.length === 1
+              ? "Link this stop"
+              : "Link " + points.length + " stops"}
+          </h3>
+          <button type="button" disabled={busy} onClick={cancel}>
+            Cancel
+          </button>
+        </div>
+        <div className="points">
+          {points.map((p, i) => (
+            <div key={i}>
+              <strong>{p.street || p.address || p.name || "GPS point"}</strong>
+              {p.coords && <small>{p.coords.join(", ")}</small>}
+            </div>
+          ))}
+        </div>
+        {homeStop && <small>Home zone stops link to the Home record.</small>}
+      </section>
+      <section className="box link-picker" aria-label={"Link to " + noun}>
+        <div className="row">
+          <h2>Add to existing</h2>
+          <small role="status">
+            {results.length} {results.length === 1 ? noun : plural}
+          </small>
+        </div>
+        {eligible.length > 0 ? (
+          <>
+            <input
+              type="search"
+              aria-label={"Search " + plural}
+              placeholder="Name, address, contact or alias"
+              value={query}
+              onChange={(e) => search(e.target.value)}
+            />
+            <div
+              className="list"
+              role="group"
+              aria-label={"Existing " + plural}
+            >
+              {results.map((c) => {
+                const count = c.timelineLocations.length;
+                const detail =
+                  c.businessProfiles.find((p) => p.address)?.address ||
+                  c.timelineAliases[0] ||
+                  c.contact;
+                return (
+                  <button
+                    type="button"
+                    className="person"
+                    key={c.id}
+                    disabled={busy}
+                    onClick={() => review(addLocations(c, points))}
+                  >
+                    <i style={{ backgroundColor: c.color }} />
+                    <span>
+                      <strong>{c.name}</strong>
+                      <small>
+                        {detail && detail + " · "}
+                        {count} {count === 1 ? "GPS pin" : "GPS pins"}
+                      </small>
+                    </span>
+                    {suggested === c.id ? (
+                      <b>Matched</b>
+                    ) : (
+                      <span className="forward" aria-hidden="true">
+                        ›
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+              {!results.length && (
+                <div className="row">
+                  <p>No matching {plural}.</p>
+                  <button type="button" onClick={() => search("")}>
+                    Show all
+                  </button>
+                </div>
+              )}
+            </div>
+            <small>
+              Choose a {noun} to review the new pins and addresses before
+              saving.
+            </small>
+          </>
+        ) : (
+          <>
+            <p>
+              {homeStop
+                ? "No Home record yet."
+                : "No saved " +
+                  plural +
+                  " yet. Import a directory or create one below."}
+            </p>
+            {importer}
+          </>
+        )}
+        {(!homeStop || !home) && (
+          <div className="controls create-destination">
+            {!homeStop && (
+              <button type="button" disabled={busy} onClick={() => create()}>
+                + New {noun}
+              </button>
+            )}
+            {place && !home && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => create("home")}
+              >
+                + New home
+              </button>
+            )}
+            {place && !homeStop && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => create("hotel")}
+              >
+                + New hotel
+              </button>
+            )}
           </div>
-        ))}
-      </div>
-      <div className="controls">
-        <select
-          aria-label={"Link to " + noun}
-          value={choice}
-          onChange={(e) => select(e.target.value)}
-        >
-          {!homeStop && <option value="">New {noun}</option>}
-          {place && !home && <option value=":home">Home</option>}
-          {place && !homeStop && <option value=":hotel">New hotel</option>}
-          {records
-            .filter((c) => !homeStop || c === home)
-            .map((c) => (
-              <option value={c.id} key={c.id}>
-                {c.name}
-              </option>
-            ))}
-        </select>
-        <button className="primary" onClick={prepare}>
-          Review matching rules
-        </button>
-        <button onClick={cancel}>Cancel</button>
-      </div>
-      <small>
-        Check the suggested pins and addresses before saving. The same rules
-        apply to past and future trips.
-      </small>
-    </section>
+        )}
+      </section>
+    </div>
   );
 }

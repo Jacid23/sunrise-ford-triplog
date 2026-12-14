@@ -216,6 +216,7 @@ class FordTriplogLogbook extends HTMLElement {
     this._hass = value;
     if (this.mapMode === "auto" && wasDark !== value?.themes?.darkMode) this.updateBasemap();
     if (this.isConnected && !this.main) this.start();
+    if (this.isConnected && this.archiveConnection !== value?.connection) this.watchArchive();
     this.updatePicture();
   }
 
@@ -225,12 +226,14 @@ class FordTriplogLogbook extends HTMLElement {
   }
 
   connectedCallback() {
+    this.watchArchive();
     if (this._hass && !this.main) this.start();
     else if (this.section && this.section !== "timeline") void this.openSection(this.section);
     else if (this.main) void this.load();
   }
 
   disconnectedCallback() {
+    this.stopWatchingArchive();
     this.disposeTimeline?.();
     this.disposeTimeline = null;
     this.customerView?.destroy();
@@ -238,6 +241,52 @@ class FordTriplogLogbook extends HTMLElement {
     this.customerRequest = null;
     this.routeRequest = null;
     this.clearMap();
+  }
+
+  stopWatchingArchive() {
+    this.archiveListener?.abort();
+    this.archiveListener = null;
+    this.archiveConnection = null;
+    clearInterval(this.dateTimer);
+  }
+
+  watchArchive() {
+    this.stopWatchingArchive();
+    const connection = this._hass?.connection;
+    if (!connection?.subscribeEvents) return;
+    this.archiveConnection = connection;
+    const {signal} = this.archiveListener = new AbortController();
+    const clock = new Intl.DateTimeFormat("sv-SE", {timeZone:this._hass.config.time_zone});
+    this.localDate = () => clock.format(new Date());
+    const check = () => {
+      if (!this.isConnected || document.hidden || !this.day ||
+          (this.section && this.section !== "timeline") ||
+          this.shadowRoot.querySelector("dialog[open], form")) return;
+      const midnight = this.followToday && this.day.value && this.day.value !== this.localDate();
+      if (!midnight && !this.archiveChanged) return;
+      this.archiveChanged = false;
+      if (midnight) this.day.value = "";
+      void this.load();
+    };
+    document.addEventListener("visibilitychange",check,{signal});
+    this.dateTimer = setInterval(check,30000);
+    const refresh = () => {
+      if (signal.aborted) return;
+      this.archiveChanged = true;
+      check();
+    };
+    connection.subscribeEvents(refresh,"sunrise_ford_triplog_archive_updated")
+      .then(unsubscribe => {
+        if (signal.aborted) unsubscribe();
+        else signal.addEventListener("abort",() => unsubscribe(),{once:true});
+      })
+      .catch(() => {
+        // Older servers may not permit event subscriptions. Keep today current.
+        if (!signal.aborted) {
+          const fallback = setInterval(() => {if (this.followToday) refresh();},300000);
+          signal.addEventListener("abort",() => clearInterval(fallback),{once:true});
+        }
+      });
   }
 
   start() {
@@ -273,7 +322,13 @@ class FordTriplogLogbook extends HTMLElement {
     this.day = element("input");
     this.day.type = "date";
     this.day.setAttribute("aria-label", this.t("Date", "Datum"));
-    this.day.addEventListener("change", () => { if (this.day.value) this.load(); });
+    this.followToday = true;
+    this.day.addEventListener("change", () => {
+      if (this.day.value) {
+        this.followToday = this.day.value === this.localDate?.();
+        this.load();
+      }
+    });
     this.week = false;
     this.period = element("div", null, "period");
     this.period.setAttribute("role", "group");
@@ -415,7 +470,7 @@ class FordTriplogLogbook extends HTMLElement {
     const entry_id = this.customerVehicle = this.vehicle.value;
     this.status.textContent = this.t("Loading…", "Wird geladen…");
     try {
-      const { mount } = await import("./customers.js?v=stops2");
+      const { mount } = await import("./customers.js?v=auto1");
       if (request !== this.customerRequest) return;
       const command = (args) => this._hass.callWS({type:"sunrise_ford_triplog/customers",entry_id,...args});
       this.customerView = mount(this.directory, {
@@ -450,7 +505,10 @@ class FordTriplogLogbook extends HTMLElement {
 
   setWeek(week, date) {
     this.week = week;
-    if (date) this.day.value = date;
+    if (date) {
+      this.day.value = date;
+      this.followToday = date === this.localDate?.();
+    }
     this.updatePeriod();
     return this.load();
   }
@@ -466,12 +524,14 @@ class FordTriplogLogbook extends HTMLElement {
       this.iconButton("mdi:chevron-right", this.week ? this.t("Next week", "Nächste Woche") : this.t("Next day", "Nächster Tag"), () => this.shiftDay(step)),
       this.button(this.week ? this.t("This week", "Diese Woche") : this.t("Today", "Heute"), () => {
         this.day.value = "";
+        this.followToday = true;
         this.load();
       }),
     );
   }
 
   shiftDay(days) {
+    this.followToday = false;
     if (!this.week && this.neighbors) {
       const target = days < 0 ? this.neighbors.previous : this.neighbors.next;
       if (target) {
@@ -524,7 +584,7 @@ class FordTriplogLogbook extends HTMLElement {
     if (this.day.value) query.date = this.day.value;
 
     try {
-      const [data, ui] = await Promise.all([this._hass.callWS(query), import("./customers.js?v=stops2")]);
+      const [data, ui] = await Promise.all([this._hass.callWS(query), import("./customers.js?v=auto1")]);
       if (request !== this.request) return;
       this.vehicle.replaceChildren();
       for (const [id, name] of Object.entries(data.vehicles)) {
@@ -924,6 +984,7 @@ class FordTriplogLogbook extends HTMLElement {
       this.routeRequest = null;
       this.clearMap();
       this.mapCard.querySelector(".route-map")?.remove();
+      this.mapCard.querySelector(".fit-stops")?.remove();
       if (sites.length) {
         list.querySelectorAll("button").forEach(button => { button.disabled = true; button.onclick = null; });
         list.before(overview(sites, title, route.features));
@@ -957,7 +1018,7 @@ class FordTriplogLogbook extends HTMLElement {
       map.paths = paths.map(path=>({...path,name:this.t("Approximate path","Ungefähre Strecke")}));
     }
     const bounds = [...sites.map(s=>[s.lat,s.lon]), ...paths.flatMap(p=>p.points.map(pt=>pt.point))];
-    const fit = () => paths.length ? map.fitBounds(bounds,{zoom:16,pad:0.2}) : map.fitMap({unpause_autofit:true});
+    const fit = () => paths.length ? map.fitBounds(bounds,{zoom:16}) : map.fitMap({unpause_autofit:true});
     this.haMap = map;
     map.className = "route-map";
     map.setAttribute("aria-label", title);
@@ -1011,8 +1072,9 @@ class FordTriplogLogbook extends HTMLElement {
       container, style: this.basemapStyle(),
       ...(!recorded && sites.length === 1 ? {center:[sites[0].lon,sites[0].lat],zoom:16} : {bounds}),
       fitBoundsOptions: fitOptions,
-      maxZoom: 19, scrollZoom: false,
+      maxZoom: 19, scrollZoom: true,
     });
+    map.scrollZoom.setWheelZoomRate(0.005);
     // Re-fit the route when the map's size settles (sticky column,
     // panel layout), until the user pans or zooms themselves.
     let userMoved = false;
@@ -1024,6 +1086,16 @@ class FordTriplogLogbook extends HTMLElement {
       if (!userMoved && (recorded || sites.length > 1)) map.fitBounds(bounds, fitOptions);
     };
     this.routeMap = map;
+    const reset = this.button(this.t("Fit stops","Alle Stopps"), () => {
+      userMoved = false;
+      if (!recorded && sites.length === 1) {
+        map.jumpTo({center:[sites[0].lon,sites[0].lat],zoom:16});
+      } else {
+        refit();
+      }
+    });
+    reset.className = "fit-stops";
+    this.mapCard.querySelector(".map-header").append(reset);
     addMarkers(library, map, sites);
     list.querySelectorAll("button").forEach((button, i) => {
       button.disabled = false;

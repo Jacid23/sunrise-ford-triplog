@@ -103,6 +103,7 @@ type Props = {
   change: (c: Customer) => void;
   save: () => void;
   remove: () => void;
+  linking: boolean;
   busy: boolean;
   dirty: boolean;
   cancel: () => void;
@@ -112,6 +113,7 @@ export function RecordForm({
   change,
   save,
   remove,
+  linking,
   busy,
   dirty,
   cancel,
@@ -130,6 +132,11 @@ export function RecordForm({
     >
       <fieldset disabled={busy}>
         <div className="row">
+          {linking && (
+            <button type="button" onClick={cancel}>
+              Back to list
+            </button>
+          )}
           <span className="eyebrow">
             {place
               ? c.id
@@ -280,7 +287,7 @@ export function RecordForm({
                 Discard
               </button>
             )}
-            {c.id && (
+            {c.id && !linking && (
               <button
                 type="button"
                 className="danger"

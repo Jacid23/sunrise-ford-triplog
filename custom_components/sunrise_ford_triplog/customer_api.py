@@ -11,6 +11,7 @@ from homeassistant.util import dt as dt_util
 from .const import DOMAIN
 from .customer_visits import visit_history
 from .customers import Directory, change
+from .timeline_evidence import timeline_trips
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -108,7 +109,7 @@ async def async_customers(hass, connection, msg):
                 msg.get("revision"), msg["action"], msg.get("payload")
             )
         directory = directory_for(hass, runtime, data)
-        trips = await runtime["history"].get_all_trips()
+        trips = await timeline_trips(hass, runtime["history"])
         visits = await hass.async_add_executor_job(
             visit_history, trips, directory, _local_time
         )

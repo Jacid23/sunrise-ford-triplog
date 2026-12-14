@@ -8,6 +8,12 @@ Sunrise Ford Triplog does not operate a cloud service and does not require an ex
 
 ---
 
+# Vehicle timing and private visit matches
+
+Trip timing uses the configured vehicle sensors. The optional FordPass checks use the wheel torque and connectivity signals paired with the vehicle tracker. The panel refresh event carries no location or customer data.
+
+The optional file at `.storage/sunrise_ford_triplog/timeline_evidence.json` may include exact times, coordinates and addresses for matched visits. Keep it with private Home Assistant data and out of public repositories, attachments and support logs. The integration reads local matches. It does not sign in to Google or poll a phone.
+
 # Local-First Design
 
 Sunrise Ford Triplog follows a local-first approach.

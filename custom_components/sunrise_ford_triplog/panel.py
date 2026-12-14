@@ -24,6 +24,7 @@ from .route_history import async_build_route_feature_collection
 from .utils import format_address_short
 from .visit_timeline import adjacent_days, archive_stops, normalize_distance, review_drive, stop_rows
 from .visit_export import export_period
+from .timeline_evidence import timeline_trips
 
 _PANEL_PATH = "sunrise-ford-triplog-logbook"
 _SCRIPT_PATH = f"/{DOMAIN}/logbook.js"
@@ -144,7 +145,7 @@ async def async_logbook(hass, connection, msg):
         odometer = (runtime.get("config") or {}).get(CONF_ODOMETER)
         sensor = hass.states.get(odometer) if odometer else None
         miles = bool(sensor and sensor.attributes.get("unit_of_measurement") == "mi")
-        raw = await runtime["history"].get_all_trips()
+        raw = await timeline_trips(hass, runtime["history"])
         drives, ignored, spans = archive_stops(raw, directory, local_time, days)
         if len(days) == 1:
             neighbors = adjacent_days(drives, selected_date, local_time)
@@ -179,6 +180,14 @@ async def async_logbook(hass, connection, msg):
                 )
             }
             normalize_distance(trip, details, miles)
+            timing = trip.get("timing") or {}
+            if timing.get("ignition_on"):
+                details["parked_start"] = timing["ignition_on"]
+            if timing.get("pause_seconds"):
+                details["pause_seconds"] = timing["pause_seconds"]
+            if trip.get("timeline_parent"):
+                details["timeline_parent"] = trip["timeline_parent"]
+                details["timeline"] = True
             details["review"] = review_drive(trip, details)
             end = _timestamp(details["end_time"])
             details["end_time"] = end.isoformat() if end else None
@@ -230,7 +239,8 @@ async def async_logbook(hass, connection, msg):
                 summary["day"] = str(journey.date)
                 summary["has_trips"] = bool(journey.trip_ids)
                 summary["map_trips"] = [
-                    map_trips[trip_id] for trip_id in journey.trip_ids if trip_id in map_trips
+                    row for row in map_trips.values()
+                    if row.get("timeline_parent", row["trip_id"]) in journey.trip_ids
                 ]
                 summary["stages"] = []
                 if summary["map_trips"]:

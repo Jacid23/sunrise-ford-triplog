@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.4.0 (build 34001)
+
+- **Driving time** excludes short ignition-off pauses inside a Smart Trip. On compatible FordPass vehicles, Triplog uses wheel torque, modem status, odometer readings and GPS to detect long parked starts. Drive details retain the original ignition time. The panel and exports label estimated departures.
+- **Stop history** shows a stay on arrival and departure dates and skips the days parked in between. Excel and CSV count the visit once. For new trips, two pins at the same saved site can match across a larger lot when the odometer is unchanged.
+- **Automatic updates** refresh the timeline when Triplog saves a drive and roll the current view forward at midnight. Triplog also checks the vehicle state after restart.
+- **Customers and known places** now have a searchable list when linking a stop. Review the proposed pins before saving.
+- **Map controls** support mouse-wheel zoom and **Fit stops** to restore the overview.
+
 ## 3.3.0 (build 33001)
 
 - **Timeline** puts stops first. Use **+** on a stop to link its addresses and GPS points to a customer or known place. Tap a drive's duration to see its departure and arrival. Day arrows skip dates without travel.

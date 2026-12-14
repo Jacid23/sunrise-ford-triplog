@@ -1,6 +1,7 @@
 """Read-only stop projection. Use local calendar boundaries and elapsed UTC time."""
 
 from datetime import timedelta
+from itertools import pairwise
 from math import isfinite
 
 from .customers import endpoint
@@ -88,8 +89,7 @@ def same_visit(before, after, elapsed, directory):
     if elapsed < 0:
         return False
     a, b = endpoint(before, "end"), endpoint(after, "start")
-    if not a[0] or not b[0] or haversine_distance_m(*a[0], *b[0]) > 200:
-        return False
+    distance = haversine_distance_m(*a[0], *b[0]) if a[0] and b[0] else None
     last, first = before.get("end_odometer"), after.get("start_odometer")
     if number(first) and number(last):
         if abs(first - last) > 0.05:
@@ -98,9 +98,61 @@ def same_visit(before, after, elapsed, directory):
         # Long gaps need evidence that the vehicle stayed parked.
         return False
     left, right = (directory.resolve(*p) or {} for p in (a, b))
+    if distance is None or distance > 200:
+        # A configured site can span several lots. Only bridge a wider gap
+        # when both ends match its ID and the van's odometer did not change.
+        return bool(
+            after.get("timing")
+            and number(last)
+            and last == first
+            and left.get("id")
+            and left["id"] == right.get("id")
+            and (distance is None or distance <= 500)
+        )
     if left and right:
         return (left.get("id") or left["name"]) == (right.get("id") or right["name"])
     return True
+
+
+def _matched_visits(before, after, arrival, departure, directory, local_time):
+    """Use only the evidence for this exact pair of consecutive drives."""
+    link = before.get("_next_visit")
+    if (
+        not isinstance(link, dict)
+        or not link.get("next")
+        or link["next"] != after.get("_source_key")
+    ):
+        return None
+    if arrival.timestamp() >= departure.timestamp():
+        return None
+    if link.get("join"):
+        left, right = (
+            directory.resolve(*endpoint(t, side))
+            for t, side in ((before, "end"), (after, "start"))
+        )
+        if (
+            left
+            and right
+            and (left.get("id") or left["name"]) != (right.get("id") or right["name"])
+        ):
+            return None
+        return [(arrival, departure, {**before, "_inferred_end": True}, after)]
+    leave = local_time(link["leave"]) if isinstance(link.get("leave"), str) else None
+    arrive = local_time(link["arrive"]) if isinstance(link.get("arrive"), str) else None
+    if not leave and not arrive:
+        return None
+    stamps = [t.timestamp() for t in (arrival, leave, arrive, departure) if t]
+    if any(a >= b for a, b in pairwise(stamps)):
+        return None
+    return [
+        (arrival, leave, {**before, "_inferred_end": True} if leave else before, None),
+        (
+            arrive,
+            departure,
+            None,
+            {**after, "_inferred_start": True} if arrive else after,
+        ),
+    ]
 
 
 def archive_stops(trips, directory, local_time, days=None):
@@ -129,7 +181,16 @@ def archive_stops(trips, directory, local_time, days=None):
         drives.append(trip)
         if previous:
             arrival, before = previous
-            if not days or (arrival.date() <= days[-1] and start.date() >= days[0]):
+            matched = _matched_visits(
+                before, trip, arrival, start, directory, local_time
+            )
+            if matched:
+                spans.extend(
+                    s
+                    for s in matched
+                    if not days or any(t and t.date() in days for t in s[:2])
+                )
+            elif not days or arrival.date() in days or start.date() in days:
                 if same_visit(
                     before, trip, start.timestamp() - arrival.timestamp(), directory
                 ):
@@ -169,10 +230,10 @@ def split_hours(arrival, departure):
 
 
 def stop_rows(spans, details, days, pauses):
-    """Give each visible date a copy. Only the arrival copy owns the hours."""
+    """Show a visit on arrival and departure dates. Only arrival owns the hours."""
     for arrival, departure, before, after in spans:
         start, end = arrival or departure, departure or arrival
-        visible = [d for d in days if start.date() <= d <= end.date()]
+        visible = [d for d in days if d in (start.date(), end.date())]
         if not visible:
             continue
         points = []
@@ -209,6 +270,13 @@ def stop_rows(spans, details, days, pauses):
         for day in visible:
             yield {
                 "type": "stop",
+                "estimated_departure": bool(
+                    after and (after.get("timing") or {}).get("ignition_on")
+                ),
+                "timeline": bool(
+                    (before and before.get("_inferred_end"))
+                    or (after and after.get("_inferred_start"))
+                ),
                 "day": day.isoformat(),
                 "start_time": start.isoformat(),
                 "arrival": arrival.isoformat() if arrival else None,
