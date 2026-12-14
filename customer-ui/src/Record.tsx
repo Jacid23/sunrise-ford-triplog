@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   categories,
+  placeCategories,
   maps,
   type Customer,
   type Pin,
@@ -116,6 +117,8 @@ export function RecordForm({
   cancel,
 }: Props) {
   const set = (fields: Partial<Customer>) => change({ ...c, ...fields });
+  const place = c.kind === "place";
+  const noun = place ? "place" : "customer";
   const [confirm, setConfirm] = useState(false);
   return (
     <form
@@ -128,11 +131,17 @@ export function RecordForm({
       <fieldset disabled={busy}>
         <div className="row">
           <span className="eyebrow">
-            {c.id ? "Customer record" : "New customer"}
+            {place
+              ? c.id
+                ? "Known place"
+                : "New known place"
+              : c.id
+                ? "Customer record"
+                : "New customer"}
           </span>
           {dirty && <small>Unsaved changes</small>}
         </div>
-        <h2>{c.name || "Add customer"}</h2>
+        <h2>{c.name || "Add " + noun}</h2>
         <div className="identity">
           <label>
             Color
@@ -143,7 +152,7 @@ export function RecordForm({
             />
           </label>
           <label>
-            Customer name
+            {place ? "Place name" : "Customer name"}
             <input
               required
               maxLength={200}
@@ -166,18 +175,28 @@ export function RecordForm({
             Category
             <select
               value={c.timelineCategory}
-              onChange={(e) => set({ timelineCategory: e.target.value })}
+              onChange={(e) =>
+                set({
+                  timelineCategory: e.target.value,
+                  ...(e.target.value === "home"
+                    ? { timelineContext: "personal", name: c.name || "Home" }
+                    : {}),
+                })
+              }
             >
-              {Object.entries(categories).map(([value, title]) => (
-                <option value={value} key={value}>
-                  {title}
-                </option>
-              ))}
+              {Object.entries(place ? placeCategories : categories).map(
+                ([value, title]) => (
+                  <option value={value} key={value}>
+                    {title}
+                  </option>
+                ),
+              )}
             </select>
           </label>
           <label>
             Lane
             <select
+              disabled={c.timelineCategory === "home"}
               value={c.timelineContext}
               onChange={(e) => set({ timelineContext: e.target.value })}
             >
@@ -186,15 +205,21 @@ export function RecordForm({
             </select>
           </label>
         </div>
+        {c.timelineCategory === "home" && (
+          <small>
+            Includes Home Assistant’s home zone and trips labeled Home. Add any
+            other addresses and pins below.
+          </small>
+        )}
         <Pins
           pins={c.timelineLocations}
           set={(timelineLocations) => set({ timelineLocations })}
         />
         <label>
-          Exact location names
+          Names and street addresses
           <textarea
             rows={3}
-            placeholder="One alias per line"
+            placeholder="One name or street address per line"
             value={c.timelineAliases.join("\n")}
             onChange={(e) =>
               set({ timelineAliases: e.target.value.split("\n") })
@@ -202,8 +227,9 @@ export function RecordForm({
           />
         </label>
         <small>
-          Aliases apply across all trips. Avoid generic names shared by several
-          sites. A different business name is protected from GPS matches.
+          Include the city for addresses shared across towns. Keep one name or
+          address per line. Nearby businesses keep their names unless a saved
+          rule matches them.
         </small>
         <label>
           Notes
@@ -228,12 +254,12 @@ export function RecordForm({
           <section className="confirm" role="alert">
             <strong>Delete {c.name}?</strong>
             <p>
-              This removes the customer and matching rules. Archived trips and
+              This removes the {noun} and matching rules. Archived trips and
               addresses will be kept.
             </p>
             <div className="controls">
               <button type="button" onClick={() => setConfirm(false)}>
-                Keep customer
+                Keep {noun}
               </button>
               <button type="button" className="danger" onClick={remove}>
                 Confirm deletion
@@ -247,7 +273,7 @@ export function RecordForm({
               disabled={!dirty || !c.name.trim()}
               type="submit"
             >
-              {c.id ? "Save changes" : "Add customer"}
+              {c.id ? "Save changes" : "Add " + noun}
             </button>
             {dirty && (
               <button type="button" onClick={cancel}>
@@ -260,7 +286,7 @@ export function RecordForm({
                 className="danger"
                 onClick={() => setConfirm(true)}
               >
-                Delete customer
+                Delete {noun}
               </button>
             )}
           </div>

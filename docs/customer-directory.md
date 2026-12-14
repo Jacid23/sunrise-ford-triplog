@@ -1,6 +1,19 @@
 # Customers and location matching
 
-The **Timeline**, **Locations** and **Customers** tabs are part of the administrator-only Sunrise Triplog panel. A directory is shared across configured vehicles. The selected vehicle determines which trips are displayed. Customer rules apply to old and new drives whenever you open a day.
+In **Timeline**, choose **Week** for Sunday through Saturday in Home Assistant's time zone. The arrows move a week at a time. Select a date heading for one day, a trip for its route, or **All week** to return to the stop overview.
+
+US addresses use house number, street, city, state and ZIP where available. The distance selector switches between miles with mph and kilometers with km/h. It remembers your choice in this browser. US installations default to miles, as do English panels when no country is available. These display settings leave archived measurements and GPS matching radii unchanged.
+
+The **Timeline**, **Locations**, **Known places** and **Customers** tabs are part of the administrator-only Sunrise Triplog panel. A directory is shared across configured vehicles. The selected vehicle determines which trips are displayed. Rules apply to old and new drives whenever you open a day.
+
+## Group several stops under one name
+
+1. In **Locations**, select the checkboxes next to the addresses or GPS points for the same site. You can change the search while selecting additional rows.
+2. Choose **Link known place** for home, hotels and frequent stops or **Link customer** for a customer. You can also start from either end of a trip in **Timeline → Details**.
+3. Pick an existing entry or create one. Choose **Home** to include the Home Assistant home zone and visits labeled Home. One Home entry can contain many addresses and pins.
+4. Choose **Review matching rules**. Check the suggested street addresses and GPS radii. New place pins default to 30 meters. Customer pins default to 100 meters. Each pin can be adjusted or removed independently. Save to update past and future matches.
+
+**Known places** and **Customers** have separate views, import files and exports. A place file contains a `places` list. Keep both exports private. The directory badges count arrivals. History also includes unmatched departures. Expand the addresses on a grouped location to see the individual variants. Removing a rule leaves the archived GPS readings and original addresses intact.
 
 ## Install this build
 

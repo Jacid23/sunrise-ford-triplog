@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import {
-  categories,
+  placeCategories,
   duration,
   matches,
   maps,
@@ -8,6 +8,7 @@ import {
   type Host,
   type Snapshot,
 } from "./model";
+import { groupVisits, pointsFor, type Group } from "./locations";
 export function History({ visits, host }: { visits: Visit[]; host: Host }) {
   const [q, search] = useState("");
   const [sort, order] = useState("newest");
@@ -61,10 +62,18 @@ export function History({ visits, host }: { visits: Visit[]; host: Host }) {
             <strong>{time.format(new Date(v.time))}</strong>
             <span>
               {v.side === "end" ? "Arrival" : "Departure"} ·{" "}
-              {v.via === "gps" ? "GPS" : "Name"}
+              {v.via === "gps"
+                ? "GPS"
+                : v.via === "address"
+                  ? "Address"
+                  : v.via === "home"
+                    ? "Home"
+                    : v.via === "place"
+                      ? "Saved place"
+                      : "Name"}
               {v.seconds !== null ? " · " + duration(v.seconds) : ""}
             </span>
-            <small>{v.address}</small>
+            <small>{v.address || v.coords?.join(", ")}</small>
           </button>
         ))}
         {!results.length && <p>No matching trips.</p>}
@@ -76,54 +85,37 @@ export function History({ visits, host }: { visits: Visit[]; host: Host }) {
     </section>
   );
 }
-type Group = {
-  visit: Visit;
-  count: number;
-  total: number;
-  longest: number;
-  known: number;
-  category: string;
-};
+function LinkActions({ groups, host }: { groups: Group[]; host: Host }) {
+  const points = pointsFor(groups);
+  return (
+    <>
+      <button onClick={() => host.navigate("places", { points })}>
+        Link known place
+      </button>
+      {!groups.some((g) => g.place) && (
+        <button onClick={() => host.navigate("customers", { points })}>
+          Link customer
+        </button>
+      )}
+    </>
+  );
+}
 export function Locations({ data, host }: { data: Snapshot; host: Host }) {
   const [q, search] = useState(""),
     [sort, order] = useState("visits"),
     [minutes, setMin] = useState("0"),
     [filter, setFilter] = useState("all");
-  const groups = useMemo(() => {
-    const customers = new Map(data.customers.map((c) => [c.id, c]));
-    const places = new Map<string, Group>();
-    for (const v of data.visits) {
-      if (v.side !== "end") continue;
-      const key =
-        v.customer ||
-        v.address.toLowerCase() +
-          (v.coords && (!v.address || v.name === v.address)
-            ? v.coords.map((n) => n.toFixed(3)).join(",")
-            : "");
-      const category =
-        customers.get(v.customer || "")?.timelineCategory || "unlinked";
-      const g = places.get(key) || {
-        visit: v,
-        count: 0,
-        total: 0,
-        longest: 0,
-        known: 0,
-        category,
-      };
-      g.count++;
-      g.total += v.seconds || 0;
-      g.longest = Math.max(g.longest, v.seconds || 0);
-      if (v.seconds !== null) g.known++;
-      if (Date.parse(v.time) > Date.parse(g.visit.time)) g.visit = v;
-      places.set(key, g);
-    }
-    return Array.from(places.values());
-  }, [data]);
+  const groups = useMemo(() => groupVisits(data), [data]);
+  const [picked, setPicked] = useState<string[]>([]);
+  const selected = groups.filter((g) => picked.includes(g.key));
   const list = groups
     .filter(
       (g) =>
-        matches(q, g.visit.name, g.visit.address) &&
-        (filter === "all" || filter === g.category) &&
+        matches(q, g.visit.name, g.search) &&
+        (filter === "all" ||
+          filter === g.category ||
+          (filter === "known" && g.place) ||
+          (filter === "customer" && g.visit.customer && !g.place)) &&
         g.longest >= Number(minutes) * 60,
     )
     .sort((a, b) =>
@@ -141,8 +133,9 @@ export function Locations({ data, host }: { data: Snapshot; host: Host }) {
     <section className="box">
       <h2>Locations</h2>
       <p>
-        {list.length} destinations · Grouped by customer or address. Time on
-        site is estimated from consecutive trips.
+        {list.length} {list.length === 1 ? "destination" : "destinations"} ·
+        Select stops to save them under one name. Time on site is estimated from
+        consecutive trips.
       </p>
       <div className="controls">
         <input
@@ -159,7 +152,9 @@ export function Locations({ data, host }: { data: Snapshot; host: Host }) {
         >
           <option value="all">All categories</option>
           <option value="unlinked">Unlinked</option>
-          {Object.entries(categories).map(([k, n]) => (
+          <option value="known">Known places</option>
+          <option value="customer">Customers</option>
+          {Object.entries(placeCategories).map(([k, n]) => (
             <option key={k} value={k}>
               {n}
             </option>
@@ -193,53 +188,95 @@ export function Locations({ data, host }: { data: Snapshot; host: Host }) {
           />
         </label>
       </div>
-      {list.map(({ visit: v, count, total, longest, known }, i) => (
-        <article className="destination" key={i}>
-          <div>
-            <strong>{v.name}</strong>
-            <small>{v.address}</small>
-            {v.coords && (
-              <a
-                href={maps(v.coords.join(","))}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Map ↗
-              </a>
-            )}
-          </div>
-          <div>
-            {count} {count === 1 ? "arrival" : "arrivals"}
-            <small>
-              {known
-                ? duration(total) + " total · " + duration(longest) + " longest"
-                : "Duration unknown"}
-            </small>
-          </div>
-          <button onClick={() => host.navigate("timeline", { day: v.day })}>
-            {v.day}
-          </button>
-          {v.customer ? (
-            <button
-              onClick={() => host.navigate("customers", { id: v.customer! })}
-            >
-              View customer
+      {!!selected.length && (
+        <div className="controls picked">
+          <strong aria-live="polite">{selected.length} selected</strong>
+          <LinkActions host={host} groups={selected} />
+          <button onClick={() => setPicked([])}>Clear selection</button>
+        </div>
+      )}
+      {list.map((group) => {
+        const { visit: v, key, count, total, longest, known, variants } = group;
+        const linkable = !v.customer && !!(v.coords || v.street || v.business);
+        return (
+          <article className="destination" key={key}>
+            <div>
+              <label className="inline">
+                {linkable && (
+                  <input
+                    type="checkbox"
+                    aria-label={
+                      "Select " +
+                      v.name +
+                      " " +
+                      (v.street || v.address || v.coords?.join(", "))
+                    }
+                    checked={picked.includes(key)}
+                    onChange={() =>
+                      setPicked((prev) =>
+                        prev.includes(key)
+                          ? prev.filter((x) => x !== key)
+                          : [...prev, key],
+                      )
+                    }
+                  />
+                )}
+                <strong>{v.name}</strong>
+              </label>
+              {variants.size > 1 ? (
+                <details>
+                  <summary>{variants.size} linked addresses or points</summary>
+                  {Array.from(variants, ([address, variant]) => (
+                    <small key={address}>
+                      {address} · {variant.count}
+                    </small>
+                  ))}
+                </details>
+              ) : (
+                <small>{v.address || v.coords?.join(", ")}</small>
+              )}
+              {v.coords && (
+                <a
+                  href={maps(v.coords.join(","))}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Map ↗
+                </a>
+              )}
+            </div>
+            <div>
+              {count} {count === 1 ? "arrival" : "arrivals"}
+              <small>
+                {known
+                  ? duration(total) +
+                    " total · " +
+                    duration(longest) +
+                    " longest"
+                  : "Duration unknown"}
+              </small>
+            </div>
+            <button onClick={() => host.navigate("timeline", { day: v.day })}>
+              {v.day}
             </button>
-          ) : v.coords && v.via !== "home" && v.via !== "place" ? (
-            <button
-              onClick={() =>
-                host.navigate("customers", {
-                  coords: v.coords!,
-                  address: v.address,
-                  name: v.business,
-                })
-              }
-            >
-              Link customer
-            </button>
-          ) : null}
-        </article>
-      ))}
+            <div className="links">
+              {v.customer ? (
+                <button
+                  onClick={() =>
+                    host.navigate(group.place ? "places" : "customers", {
+                      id: v.customer!,
+                    })
+                  }
+                >
+                  {group.place ? "View place" : "View customer"}
+                </button>
+              ) : linkable && !selected.length ? (
+                <LinkActions groups={[group]} host={host} />
+              ) : null}
+            </div>
+          </article>
+        );
+      })}
       {!list.length && <p>No destinations match these filters.</p>}
     </section>
   );

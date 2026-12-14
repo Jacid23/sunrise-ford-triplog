@@ -2,7 +2,7 @@
 
 import logging
 from asyncio import Lock
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import voluptuous as vol
@@ -15,9 +15,9 @@ from homeassistant.util import dt as dt_util
 from .const import BUILD, CONF_ODOMETER, CONF_TRACKER, DOMAIN
 from .customer_api import async_customers, directory_for, store_for
 from .customers import endpoint as trip_endpoint
-from .customers import named_business
+from .customers import named_business, street_address
 from .journey import build_pause_id
-from .location_label import short_location
+from .location_label import short_location, us_address
 from .route_history import async_build_route_feature_collection
 from .utils import format_address_short
 
@@ -81,10 +81,11 @@ def _timestamp(value):
     vol.Required("type"): f"{DOMAIN}/logbook",
     vol.Optional("entry_id"): str,
     vol.Optional("date"): str,
+    vol.Optional("period"): vol.In(("day", "week")),
 })
 @websocket_api.async_response
 async def async_logbook(hass, connection, msg):
-    """Return selectable vehicles and one day's archived entries."""
+    """Read one day or the Sunday–Saturday week containing the local date."""
     vehicles = _vehicles(hass)
     entry_id = msg.get("entry_id")
     if entry_id is not None and entry_id not in vehicles:
@@ -92,9 +93,14 @@ async def async_logbook(hass, connection, msg):
         return
     try:
         selected_date = date.fromisoformat(msg.get("date", dt_util.now().date().isoformat()))
-    except ValueError:
+        days = [selected_date]
+        if msg.get("period") == "week":
+            sunday = selected_date - timedelta(days=(selected_date.weekday() + 1) % 7)
+            days = [sunday + timedelta(days=i) for i in range(7)]
+    except (ValueError, OverflowError):
         connection.send_error(msg["id"], "invalid_format", "Invalid date")
         return
+    dates = [day.isoformat() for day in days]
     entry_id = entry_id or next(iter(vehicles), None)
     rows = []
     journeys = []
@@ -123,27 +129,28 @@ async def async_logbook(hass, connection, msg):
             directory_warning = True
             directory = directory_for(hass, runtime, {"customers": []})
         archived = await runtime["journey_storage"].get_all_journeys()
-        # Resolve only this day's trips and cross-midnight journey neighbors.
+        # Resolve only the requested trips and cross-midnight journey neighbors.
         relevant = set()
         for journey in archived:
-            if str(journey.date) == selected_date.isoformat():
+            if str(journey.date) in dates:
                 relevant.update(journey.trip_ids)
             for current, following in zip(journey.items, journey.items[1:]):
                 end = _timestamp(current.end_time)
-                if end and dt_util.as_local(end).date() == selected_date:
+                if end and dt_util.as_local(end).date() in days:
                     relevant.update((current.item_id, following.item_id))
 
         def add_row(kind, start_time, **details):
             start = _timestamp(start_time)
-            if start and dt_util.as_local(start).date() == selected_date:
+            if start and (local_day := dt_util.as_local(start).date()) in days:
                 rows.append((start.timestamp(), {
+                    "day": local_day.isoformat(),
                     "type": kind, "start_time": start.isoformat(), **details,
                 }))
 
         for trip in await runtime["history"].get_all_trips():
             start = _timestamp(trip.get("start_time"))
             if trip.get("trip_id") not in relevant and (
-                not start or dt_util.as_local(start).date() != selected_date
+                not start or dt_util.as_local(start).date() not in days
             ):
                 continue
             details = {
@@ -162,13 +169,14 @@ async def async_logbook(hass, connection, msg):
                     matches[trip["trip_id"], endpoint] = match
                 details[f"{endpoint}_match"] = match
                 details[f"{endpoint}_coords"] = coords
+                details[f"{endpoint}_street"] = street_address(label, fields)
                 details[f"{endpoint}_business"] = (
                     label.split(",")[0].strip() if named_business(label, fields) else None
                 )
                 address = trip.get(f"{endpoint}_address")
                 if isinstance(address, dict):
                     address = address.get("display_name") or format_address_short(address) or label
-                details[f"{endpoint}_location"] = short_location(
+                details[f"{endpoint}_location"] = us_address(fields) or short_location(
                     address if isinstance(address, str) else None
                 )
             if details["trip_id"]:
@@ -181,7 +189,7 @@ async def async_logbook(hass, connection, msg):
 
         for journey in archived:
             summary = None
-            if str(journey.date) == selected_date.isoformat():
+            if str(journey.date) in dates:
                 summary = {
                     key: getattr(journey, key)
                     for key in (
@@ -194,12 +202,13 @@ async def async_logbook(hass, connection, msg):
                     summary[f"{endpoint}_time"] = timestamp.isoformat() if timestamp else None
                     address = getattr(journey, f"{endpoint}_address")
                     if isinstance(address, dict):
-                        address = address.get("display_name") or format_address_short(address)
+                        address = us_address(address) or address.get("display_name") or format_address_short(address)
                     item = journey.items[index] if journey.items else None
                     summary[f"{endpoint}_location"] = (
                         item_location(item, endpoint) or short_location(address)
                     )
                 summary["journey_id"] = journey.journey_id
+                summary["day"] = str(journey.date)
                 summary["has_trips"] = bool(journey.trip_ids)
                 summary["map_trips"] = [
                     map_trips[trip_id] for trip_id in journey.trip_ids if trip_id in map_trips
@@ -252,6 +261,7 @@ async def async_logbook(hass, connection, msg):
         ) if entry_id else None,
         "entry_id": entry_id,
         "date": selected_date.isoformat(),
+        "days": dates,
         "journeys": journeys,
         "rows": [row for _, row in sorted(rows, key=lambda item: item[0])],
     })

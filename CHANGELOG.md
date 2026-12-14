@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.2.0 (build 32001)
+
+- Added Known places for home, hotels and other regular stops. Link several addresses or GPS pins to one place or customer from Locations.
+- Added a Sunday–Saturday Week view with totals, daily mileage, clickable dates and a map of all stops.
+- US addresses now show the house number first, followed by city, state and ZIP. The timeline supports miles and mph with a saved metric option.
+- Trip history and saved GPS coordinates stay unchanged.
+
 ## 3.1.1 (build 31101)
 
 - Fixed the Home Assistant theme background ending below short pages or changing scale as records load. The wallpaper now fills the visible Triplog panel and stays in place while Timeline, Locations and Customers scroll.

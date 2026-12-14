@@ -10,6 +10,7 @@ export type Profile = {
   mapsUrl: string;
 };
 export type Customer = {
+  kind?: "place";
   id: string;
   name: string;
   contact: string;
@@ -22,6 +23,7 @@ export type Customer = {
   businessProfiles: Profile[];
 };
 export type Visit = {
+  street: string;
   business: string;
   day: string;
   time: string;
@@ -38,15 +40,20 @@ export type Snapshot = {
   customers: Customer[];
   visits: Visit[];
 };
+export type Stop = {
+  coords?: Coords | null;
+  name?: string;
+  street?: string;
+  address?: string;
+  via?: string | null;
+};
 export type Target = {
   id?: string;
-  coords?: Coords;
-  name?: string;
-  address?: string;
+  points?: Stop[];
   day?: string;
 };
 export type Host = {
-  section: "locations" | "customers";
+  section: "locations" | "customers" | "places";
   target?: Target;
   timeZone: string;
   command: (args: object) => Promise<Snapshot>;
@@ -60,14 +67,24 @@ export const categories = {
   gas: "Gas",
   place: "Other place",
 };
-export const blank = (): Customer => ({
+export const placeCategories = {
+  home: "Home",
+  hotel: "Hotel",
+  place: "Other place",
+  work: "Workplace",
+  supplies: "Supplies",
+  food: "Food",
+  gas: "Gas",
+};
+export const blank = (place = false): Customer => ({
+  ...(place ? { kind: "place" as const } : {}),
   id: "",
   name: "",
-  color: "#159d91",
+  color: place ? "#547fdb" : "#159d91",
   contact: "",
   notes: "",
-  timelineCategory: "work",
-  timelineContext: "work",
+  timelineCategory: place ? "place" : "work",
+  timelineContext: place ? "personal" : "work",
   timelineAliases: [],
   timelineLocations: [],
   businessProfiles: [],
@@ -83,4 +100,4 @@ export const maps = (q: string) =>
 export const matches = (query: string, ...items: string[]) =>
   items.join(" ").toLowerCase().includes(query.trim().toLowerCase());
 export const leave = (dirty: boolean) =>
-  !dirty || window.confirm("Discard your unsaved customer changes?");
+  !dirty || window.confirm("Discard your unsaved changes?");

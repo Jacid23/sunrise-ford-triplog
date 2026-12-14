@@ -1,7 +1,8 @@
 """Derive customer activity from the archive without manufacturing journeys."""
 
-from .customers import endpoint, named_business
+from .customers import endpoint, named_business, street_address
 from .geo_distance import haversine_distance_m
+from .location_label import us_address
 
 
 def visit_history(trips, directory, local_time):
@@ -23,17 +24,21 @@ def visit_history(trips, directory, local_time):
             coords, label, fields = endpoint(trip, side)
             match = directory.resolve(coords, label, fields) or {}
             uid = match.get("id")
-            name = match.get("name") or label.split(",")[0].strip()
+            street = street_address(label, fields)
+            name = match.get("name") or street or label.split(",")[0].strip()
+            if not match and named_business(label, fields):
+                name = label.split(",")[0].strip()
             if name.isdigit() or name in ("Work stop", "GPS"):
                 name = fields.get("city") or label
             item = {
+                "street": street,
                 "business": label.split(",")[0].strip()
                 if named_business(label, fields)
                 else "",
                 "day": start.date().isoformat(),
                 "time": stamp.isoformat(),
                 "name": name or "Unknown",
-                "address": fields.get("display") or label,
+                "address": us_address(fields) or fields.get("display") or label,
                 "customer": uid,
                 "coords": coords,
                 "side": side,
@@ -45,7 +50,11 @@ def visit_history(trips, directory, local_time):
                     arrival, arrival_time = previous
                     elapsed = stamp.timestamp() - arrival_time.timestamp()
                     same = arrival["customer"] == uid and (
-                        uid or arrival["name"] == item["name"]
+                        uid
+                        or (
+                            arrival["via"] == item["via"]
+                            and arrival["name"] == item["name"]
+                        )
                     )
                     if (
                         same

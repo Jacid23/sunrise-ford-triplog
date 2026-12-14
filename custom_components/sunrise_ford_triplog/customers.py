@@ -7,10 +7,58 @@ import re
 from uuid import uuid4
 
 from .geo_distance import haversine_distance_m, validate_coordinate
+from .location_label import municipality
 
 
 def key(value):
     return re.sub(r"[\W_]+", " ", value.casefold()).strip()
+
+
+_STREET = re.compile(r"^(\d+[a-z]?)\s+(.+)$")
+_SUFFIX = re.compile(
+    r"\s+(street|st|avenue|ave|road|rd|drive|dr|lane|ln|boulevard|blvd|place|pl|court|ct)$"
+)
+_SHORT = {
+    "street": "st",
+    "avenue": "ave",
+    "road": "rd",
+    "drive": "dr",
+    "lane": "ln",
+    "boulevard": "blvd",
+    "place": "pl",
+    "court": "ct",
+}
+
+
+def street_address(label, fields):
+    """Build an editable address alias without copying a county or postal code."""
+    road = str(fields.get("road") or "").strip()
+    number = str(fields.get("house_number") or "").strip()
+    city = municipality(str(fields.get("city") or ""))
+    if road and number:
+        return ", ".join(filter(None, (f"{number} {road}", city)))
+    parts = [p.strip() for p in label.split(",") if p.strip()]
+    if not parts:
+        return ""
+    if parts[0].isdigit() and len(parts) >= 2:
+        parts[:2] = [" ".join(parts[:2])]
+    if _STREET.match(key(parts[0])) and not re.match(r"^[-+]?\d+\.\d+", parts[0]):
+        return ", ".join(parts[:2])
+    return ""
+
+
+def address_keys(value, *, lookup=False):
+    """Expand a reading to local and city-qualified keys, never broaden a saved rule."""
+    street, _, city = value.partition(",")
+    line = key(street)
+    if not _STREET.match(line):
+        return
+    street = _SUFFIX.sub(lambda m: " " + _SHORT.get(m[1], m[1]), line)
+    town = key(municipality(re.sub(r"^\s*\d{4,6}\s+", "", city.split(",")[0])))
+    for scope in [town, ""] if lookup and town else [town]:
+        yield street, scope
+        if lookup:
+            yield _SUFFIX.sub("", street), scope
 
 
 def text(value, limit=200):
@@ -71,11 +119,17 @@ def customer(raw):
     color = text(raw.get("color", "#158b85"))
     category = raw.get("timelineCategory", "work")
     lane = raw.get("timelineContext", "work")
+    kind = raw.get("kind", "customer")
+    if kind not in ("customer", "place"):
+        raise ValueError("Invalid directory type.")
     if not re.fullmatch(r"[\w-]+", uid) or not key(name):
         raise ValueError("A customer needs a valid ID and name.")
     if not re.fullmatch(r"#[a-fA-F0-9]{6}", color):
         raise ValueError("Invalid customer color.")
-    if category not in (
+    if kind == "place" and (category == "home" or key(name) == "home"):
+        category = "home"
+        lane = "personal"
+    elif category not in (
         "work",
         "place",
         "hotel",
@@ -86,6 +140,7 @@ def customer(raw):
         raise ValueError("Invalid category or lane.")
     aliases = [text(a) for a in array(raw.get("timelineAliases", []))]
     return {
+        **({"kind": "place"} if kind == "place" else {}),
         "id": uid,
         "name": name,
         "color": color,
@@ -120,13 +175,17 @@ def change(records, action, payload):
             if action == "import" and (uid in by_id or name in names):
                 continue
             if action == "save" and raw.get("id") and uid not in by_id:
-                raise ValueError("Customer no longer exists.")
+                raise ValueError("This record no longer exists.")
             if name in names and names[name] != uid:
-                raise ValueError("That customer name is already in use.")
+                raise ValueError("A place or customer already has this name.")
             by_id[uid] = c
             names[name] = uid
     else:
         raise ValueError("Unknown customer action.")
+    if sum(c["timelineCategory"] == "home" for c in by_id.values()) > 1:
+        raise ValueError(
+            "Home already exists. Add these locations to the existing Home record."
+        )
     return array(list(by_id.values()), 1000)
 
 
@@ -152,19 +211,52 @@ class Directory:
         self.home = home or {}
         self.records = {c["id"]: c for c in records}
         self.names = {}
+        self.addresses = {}
+        self.place_names = {}
+        self.home_id = None
         self.pins = []
         for uid, c in self.records.items():
+            if c.get("kind") == "place":
+                self.place_names[key(c["name"])] = uid
+                if c["timelineCategory"] == "home":
+                    self.home_id = uid
             for alias in [c["name"], *c["timelineAliases"]]:
                 self.names.setdefault(key(alias), set()).add(uid)
+                for address in address_keys(alias):
+                    self.addresses.setdefault(address, set()).add(uid)
             for p in c["timelineLocations"]:
                 self.pins.append(
                     (p["latitude"], p["longitude"], p["radiusMeters"], uid)
                 )
 
+    def _result(self, uid, via, distance=math.inf):
+        c = self.records[uid]
+        return {
+            "name": c["name"],
+            "id": uid,
+            "kind": c.get("kind", "customer"),
+            "color": c["color"],
+            "category": c["timelineCategory"],
+            "context": c["timelineContext"],
+            "via": via,
+            "meters": round(distance) if math.isfinite(distance) else None,
+        }
+
     def resolve(self, coords, label, fields):
         if coords and self.places:
             saved = self.places.resolve_cached(*coords)
             if saved:
+                saved_key = key(saved["name"])
+                uid = self.place_names.get(saved_key)
+                if not uid:
+                    owners = self.names.get(saved_key, set())
+                    if (
+                        len(owners) == 1
+                        and self.records[next(iter(owners))].get("kind") == "place"
+                    ):
+                        uid = next(iter(owners))
+                if uid:
+                    return self._result(uid, "place")
                 return {"name": saved["name"], "via": "place"}
         title = label.split(",")[0].strip()
         home = point(self.home.get("latitude"), self.home.get("longitude"))
@@ -175,12 +267,21 @@ class Directory:
             and type(radius) in (int, float)
             and haversine_distance_m(*coords, *home) <= radius
         ):
-            return {"name": "Home", "via": "home"}
+            uid = self.home_id or self.place_names.get("home")
+            return self._result(uid, "home") if uid else {"name": "Home", "via": "home"}
         ids = set()
-        for value in (label, title, str(fields.get("display") or "").split(",")[0]):
+        display = str(fields.get("display") or "")
+        for value in (label, display, title, display.split(",")[0]):
             ids = self.names.get(key(value), set())
             if ids:
                 break
+        via = "alias"
+        if not ids:
+            for address in address_keys(street_address(label, fields), lookup=True):
+                ids = self.addresses.get(address, set())
+                if ids:
+                    via = "address"
+                    break
         if not ids and named_business(label, fields):
             return None
         distances = {}
@@ -197,21 +298,14 @@ class Directory:
         if not ranked or (len(ranked) > 1 and ranked[0][0] + 10 >= ranked[1][0]):
             return None
         distance, uid = ranked[0]
-        c = self.records[uid]
-        return {
-            "name": c["name"],
-            "id": uid,
-            "color": c["color"],
-            "category": c["timelineCategory"],
-            "context": c["timelineContext"],
-            "via": "alias" if uid in ids else "gps",
-            "meters": round(distance) if math.isfinite(distance) else None,
-        }
+        return self._result(uid, via if uid in ids else "gps", distance)
 
 
 def named_business(label, fields):
     """Preserve a named neighboring business when a broad GPS circle covers it."""
     first = label.split(",")[0].strip()
+    if re.match(r"^[-+]?\d+\.\d+", first):
+        return False
     name = key(first)
     if not name or name in ("work stop", "unknown", "location", "home", "work", "stop"):
         return False

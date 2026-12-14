@@ -30,6 +30,80 @@ def record(name="East", lat=41.0, alias="Service Bay"):
 
 
 class TestDirectory(unittest.TestCase):
+    def test_home_links_addresses_coordinates_and_zone_to_a_single_id(self):
+        home = dict(
+            kind="place",
+            name="My house",
+            timelineCategory="home",
+            timelineAliases=["12 Example Street, Northport", "16 Example"],
+            timelineLocations=[
+                dict(latitude=1, longitude=2, radiusMeters=20),
+                dict(latitude=1, longitude=3, radiusMeters=20),
+            ],
+        )
+        rows = mod.change([], "save", home)
+        self.assertEqual(rows[0]["timelineContext"], "personal")
+        directory = mod.Directory(rows, home=dict(latitude=5, longitude=6, radius=30))
+        for coords, label, fields in [
+            (None, "Home", {}),
+            ((5, 6), "Unlabeled", {}),
+            ((1, 2), "", {}),
+            ((1, 3), "GPS 1, 3", {}),
+            (None, "12, Example St, Northport, State", {}),
+            (
+                None,
+                "Example Street 12",
+                dict(road="Example Street", house_number="12", city="Northport"),
+            ),
+            (None, "16 Example St", {}),
+        ]:
+            result = directory.resolve(coords, label, fields)
+            self.assertEqual(result["id"], rows[0]["id"])
+            self.assertEqual(result["kind"], "place")
+        self.assertIsNone(directory.resolve(None, "12 Example Street, Southport", {}))
+        self.assertIsNone(directory.resolve((1, 2), "Another business", {}))
+        with self.assertRaises(ValueError):
+            mod.change(rows, "save", dict(home, name="Duplicate house"))
+
+    def test_hotel_add_a_pin_then_delete_keeps_customer(self):
+        records = mod.change(
+            self.customers,
+            "save",
+            dict(kind="place", name="Inn", timelineCategory="hotel"),
+        )
+        hotel = records[-1]
+        pin = dict(latitude=2, longitude=3, radiusMeters=15)
+        edited = mod.change(
+            records,
+            "save",
+            dict(hotel, timelineLocations=[pin], timelineAliases=["Inn annex"]),
+        )
+        self.assertEqual(
+            mod.Directory(edited).resolve((2, 3), "", {})["id"], hotel["id"]
+        )
+        self.assertEqual(
+            mod.Directory(edited).resolve(None, "Inn annex", {})["id"], hotel["id"]
+        )
+        self.assertEqual(mod.change([], "import", edited), edited)
+        self.assertEqual(mod.change(edited, "delete", hotel["id"]), self.customers)
+        self.assertNotIn("kind", self.first)
+
+    def test_two_address_aliases_for_one_customer(self):
+        records = mod.change(
+            [],
+            "save",
+            dict(
+                name="Depot",
+                timelineAliases=["11 Example Rd", "33 Example Avenue, Northport"],
+            ),
+        )
+        directory = mod.Directory(records)
+        for address in ("11, Example Road, Northport", "33 Example Ave, Northport"):
+            self.assertEqual(
+                directory.resolve(None, address, {})["id"], records[0]["id"]
+            )
+        self.assertIsNone(directory.resolve(None, "33 Example Ave, Southport", {}))
+
     def setUp(self):
         self.customers = mod.change([], "save", record())
         self.first = self.customers[0]

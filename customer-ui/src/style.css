@@ -269,9 +269,33 @@
     gap: 0.4rem;
   }
   & .destination {
-    grid-template-columns: 1.7fr 1fr 8rem 9rem;
+    grid-template-columns: 1.7fr 1fr 8rem 10rem;
     gap: 1rem;
     align-items: center;
+  }
+  & .points,
+  & .links {
+    display: grid;
+    gap: 0.45rem;
+  }
+  & .points {
+    max-height: 15rem;
+    overflow: auto;
+  }
+  & .picked {
+    position: sticky;
+    top: 0.4rem;
+    z-index: 1;
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    padding: 0.65rem;
+    border-radius: 12px;
+  }
+  & .destination:has(input:checked) {
+    background: var(--wash);
+  }
+  & .destination .inline {
+    font-size: 1rem;
   }
   @container (max-width: 990px) {
     & .workspace {

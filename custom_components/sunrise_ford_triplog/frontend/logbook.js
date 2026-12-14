@@ -7,6 +7,8 @@ const BASEMAP_STYLES = {
 };
 const SWISS_IMAGERY = "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/{z}/{x}/{y}.jpeg";
 const MAP_MODE_KEY = "sunrise-ford-triplog-map-mode";
+const UNIT_KEY = "sunrise-ford-triplog-distance-unit";
+const KM_PER_MILE = 1.609344;
 
 let mapLibrary;
 function loadMapLibrary() {
@@ -74,6 +76,7 @@ function placeName(text) {
   if (!text) return null;
   const parts = String(text).split(",").map((part) => part.trim()).filter(Boolean);
   if (!parts.length) return null;
+  if (parts.length > 1 && /^[A-Z]{2}(?: \d{5}(?:-\d{4})?)?$/.test(parts.at(-1))) return parts.at(-2);
   const last = parts[parts.length - 1].replace(/^(?:[A-Z]{1,2}-)?\d{4,5}\s+/, "");
   return last || parts[0];
 }
@@ -85,10 +88,14 @@ function endpointName(row, side) {
 
 const STYLE = `
   [hidden] { display: none !important; }
-  .sections { display:flex; gap:.25rem; border-bottom:1px solid var(--tl-line); margin-bottom:1rem; }
+  .sections { display:flex; flex-wrap:wrap; gap:.25rem; border-bottom:1px solid var(--tl-line); margin-bottom:1rem; }
   .sections button { background:transparent; border:0; border-bottom:3px solid transparent; border-radius:0;
     font-weight:600; color:var(--tl-muted); padding:.65rem clamp(.35rem,2vw,1rem); }
   .sections button[aria-pressed=true] { border-bottom-color:var(--tl-accent); color:var(--primary-text-color); }
+  @media (max-width: 520px) {
+    .sections { display:grid; grid-template-columns:1fr 1fr; }
+    .sections button { justify-content:center; }
+  }
   .customer-link { padding:.25rem .65rem; font-size:.86rem; overflow-wrap:anywhere; text-align:left; }
   .customer-link::before { content:""; width:.55rem; height:.55rem; border-radius:50%; flex:none;
     background:var(--customer-color,var(--tl-accent)); }
@@ -120,7 +127,25 @@ const STYLE = `
   h1 { font-size: 1.5rem; font-weight: 500; margin: 0; }
   h2 { font-size: 1rem; font-weight: 500; margin: 0; }
   .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .25rem 0 1rem; }
-  .day { display: flex; align-items: center; gap: .25rem; }
+  .day, .date-nav, .period { display: flex; align-items: center; gap: .25rem; }
+  .day { flex-wrap:wrap; gap:.5rem; }
+  .toolbar select { max-width:100%; }
+  .date-nav { flex-wrap:wrap; }
+  @media (max-width: 600px) {
+    .day { width:100%; justify-content:space-between; }
+    .date-nav { order:1; width:100%; }
+    .date-nav input { flex:1; min-width:0; }
+    .date-nav button:last-child { padding-inline:.4rem; }
+  }
+  .period { border:1px solid var(--tl-line); border-radius:10px; padding:2px; background:var(--tl-card); }
+  .period button { border:0; min-height:34px; padding:.35rem .85rem; font-weight:600; }
+  .period [aria-pressed=true] { color:var(--text-primary-color,white); background:var(--tl-accent); }
+  .week-range { margin:0 0 .7rem; font-weight:600; font-size:1.15rem; }
+  .day-heading { position:relative; margin:.85rem 0; }
+  .day-heading:first-child { margin-top:0; }
+  .day-heading button { width:100%; justify-content:space-between; gap:.5rem; flex-wrap:wrap;
+    font-weight:600; border-inline-start:3px solid var(--tl-accent); }
+  .day-heading small { color:var(--tl-muted); font-weight:500; font-variant-numeric:tabular-nums; }
   select, input, button { box-sizing: border-box; font: inherit; color: inherit;
     border: 1px solid var(--tl-line); border-radius: 8px; padding: .45rem .65rem;
     background: var(--tl-card); min-height: 38px; }
@@ -184,7 +209,7 @@ const STYLE = `
   .map-card { background: var(--tl-card); border: 1px solid var(--tl-line); border-radius: var(--tl-radius); padding: .75rem; }
   .map-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; margin-bottom: .6rem; }
   .map-header label { display: flex; align-items: center; gap: .4rem; font-size: .9rem; color: var(--tl-muted); }
-  .map-buttons { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .6rem; }
+  .map-buttons { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .6rem; max-height:8rem; overflow:auto; }
   .route-map { height: clamp(18rem, 60vh, 38rem); border-radius: 10px; overflow: hidden; background: var(--tl-soft); }
   .stop-overview { width:100%; display:block; border-radius:10px; background-color:var(--tl-soft);
     background-image:linear-gradient(to right,var(--tl-line) 1px,transparent 1px),
@@ -272,15 +297,33 @@ class FordTriplogLogbook extends HTMLElement {
     this.day.type = "date";
     this.day.setAttribute("aria-label", this.t("Date", "Datum"));
     this.day.addEventListener("change", () => { if (this.day.value) this.load(); });
-    day.append(
-      this.iconButton("mdi:chevron-left", this.t("Previous day", "Vorheriger Tag"), () => this.shiftDay(-1)),
-      this.day,
-      this.iconButton("mdi:chevron-right", this.t("Next day", "Nächster Tag"), () => this.shiftDay(1)),
-      this.button(this.t("Today", "Heute"), () => {
-        this.day.value = "";
-        this.load();
-      }),
+    this.week = false;
+    this.period = element("div", null, "period");
+    this.period.setAttribute("role", "group");
+    this.period.setAttribute("aria-label", this.t("Timeline view", "Zeitraum"));
+    this.period.append(
+      this.button(this.t("Day", "Tag"), () => this.setWeek(false)),
+      this.button(this.t("Week", "Woche"), () => this.setWeek(true)),
     );
+    this.dateNav = element("div", null, "date-nav");
+    this.units = element("select");
+    this.units.setAttribute("aria-label", this.t("Distance units", "Entfernungseinheit"));
+    this.units.append(new Option(this.t("Miles", "Meilen"), "mi"), new Option("km", "km"));
+    const country = this._hass.config.country;
+    this.units.value = (country ? country.toUpperCase() === "US" : this._hass.language?.startsWith("en")) ? "mi" : "km";
+    try {
+      const saved = localStorage.getItem(UNIT_KEY);
+      if (saved === "mi" || saved === "km") this.units.value = saved;
+    } catch { /* Embedded browsers can disable storage. */ }
+    this.units.addEventListener("change", () => {
+      try { localStorage.setItem(UNIT_KEY, this.units.value); } catch { /* Session only. */ }
+      this.load();
+    });
+    day.append(this.period, this.dateNav, this.units);
+    this.weekRange = element("h2", null, "week-range");
+    this.weekRange.hidden = true;
+    this.weekRange.setAttribute("aria-live", "polite");
+    this.updatePeriod();
     toolbar.append(this.vehicle, day);
 
     this.status = element("p");
@@ -302,7 +345,8 @@ class FordTriplogLogbook extends HTMLElement {
 
     this.sections = element("nav", null, "sections");
     this.sections.setAttribute("aria-label", "Triplog");
-    for (const [id, label] of [["timeline", "Timeline"], ["locations", this.t("Locations", "Orte")], ["customers", this.t("Customers", "Kunden")]]) {
+    for (const [id, label] of [["timeline", "Timeline"], ["locations", this.t("Locations", "Orte")],
+      ["places", this.t("Known places", "Bekannte Orte")], ["customers", this.t("Customers", "Kunden")]]) {
       const control = this.button(label, () => this.openSection(id));
       control.dataset.section = id;
       control.setAttribute("aria-pressed", String(id === "timeline"));
@@ -312,7 +356,7 @@ class FordTriplogLogbook extends HTMLElement {
     this.dayTools = day;
     this.timelineLayout = layout;
     this.directory = element("div");
-    this.main.append(header, this.sections, toolbar, this.status, this.error, this.kpis, layout, this.directory);
+    this.main.append(header, this.sections, toolbar, this.status, this.error, this.weekRange, this.kpis, layout, this.directory);
     const style = element("style", STYLE);
     const mapStyle = element("link");
     mapStyle.rel = "stylesheet";
@@ -362,12 +406,13 @@ class FordTriplogLogbook extends HTMLElement {
       button.setAttribute("aria-pressed", String(button.dataset.section === section));
     }
     const active = section !== "timeline";
+    this.weekRange.hidden = true;
     this.dayTools.hidden = this.kpis.hidden = this.timelineLayout.hidden = active;
     this.directory.hidden = !active;
     this.directory.replaceChildren();
     this.error.textContent = "";
     if (!active) {
-      if (target?.day) this.day.value = target.day;
+      if (target?.day) return this.setWeek(false, target.day);
       return this.load();
     }
     this.request = null;
@@ -377,7 +422,7 @@ class FordTriplogLogbook extends HTMLElement {
     const entry_id = this.customerVehicle = this.vehicle.value;
     this.status.textContent = this.t("Loading…", "Wird geladen…");
     try {
-      const { mount } = await import("./customers.js?v=1");
+      const { mount } = await import("./customers.js?v=2");
       if (request !== this.customerRequest) return;
       const command = (args) => this._hass.callWS({type:"sunrise_ford_triplog/customers",entry_id,...args});
       this.customerView = mount(this.directory, {
@@ -410,6 +455,29 @@ class FordTriplogLogbook extends HTMLElement {
     return button;
   }
 
+  setWeek(week, date) {
+    this.week = week;
+    if (date) this.day.value = date;
+    this.updatePeriod();
+    return this.load();
+  }
+
+  updatePeriod() {
+    [...this.period.children].forEach((button, i) => {
+      button.setAttribute("aria-pressed", String(this.week === Boolean(i)));
+    });
+    const step = this.week ? 7 : 1;
+    this.dateNav.replaceChildren(
+      this.iconButton("mdi:chevron-left", this.week ? this.t("Previous week", "Vorherige Woche") : this.t("Previous day", "Vorheriger Tag"), () => this.shiftDay(-step)),
+      this.day,
+      this.iconButton("mdi:chevron-right", this.week ? this.t("Next week", "Nächste Woche") : this.t("Next day", "Nächster Tag"), () => this.shiftDay(step)),
+      this.button(this.week ? this.t("This week", "Diese Woche") : this.t("Today", "Heute"), () => {
+        this.day.value = "";
+        this.load();
+      }),
+    );
+  }
+
   shiftDay(days) {
     const current = this.day.value ? new Date(`${this.day.value}T12:00:00`) : new Date();
     current.setDate(current.getDate() + days);
@@ -422,8 +490,11 @@ class FordTriplogLogbook extends HTMLElement {
     return new Intl.NumberFormat(this.lang, { maximumFractionDigits: digits }).format(value);
   }
 
-  measure(value, unit, digits = 1) {
-    return value == null || value === "" ? null : `${this.number(Number(value), digits)} ${unit}`;
+  measure(value, speed = false) {
+    if (value == null || value === "" || !Number.isFinite(Number(value))) return null;
+    const miles = this.units.value === "mi";
+    const unit = speed ? (miles ? "mph" : "km/h") : this.units.value;
+    return this.number(Number(value) / (miles ? KM_PER_MILE : 1)) + " " + unit;
   }
 
   money(value, currency) {
@@ -445,6 +516,7 @@ class FordTriplogLogbook extends HTMLElement {
     this.routeTarget = null;
     this.clearMap();
     const query = { type: "sunrise_ford_triplog/logbook" };
+    if (this.week) query.period = "week";
     if (this.vehicle.value) query.entry_id = this.vehicle.value;
     if (this.day.value) query.date = this.day.value;
 
@@ -464,13 +536,21 @@ class FordTriplogLogbook extends HTMLElement {
       this.pictureEntity = data.vehicle_picture_entity ?? null;
       this.updatePicture();
       this.status.textContent = "";
+      this.weekRange.hidden = !this.week;
+      if (this.week) {
+        const fmt = new Intl.DateTimeFormat(this.lang, { month:"short", day:"numeric", year:"numeric" });
+        this.weekRange.textContent = fmt.formatRange(new Date(data.days[0]+"T12:00"), new Date(data.days[6]+"T12:00"));
+      }
+      this.kpis.setAttribute("aria-label", this.week ? this.t("Week summary", "Wochenübersicht") : this.t("Day summary", "Tagesübersicht"));
+      this.timelineLayout.hidden = false;
       this.assignTripColors(data.rows);
       this.renderSummary(data.rows);
-      this.renderTimeline(data.rows);
+      this.renderTimeline(data.rows, data.days);
       this.renderMapCard(data);
     } catch (error) {
       if (request !== this.request) return;
       this.status.textContent = "";
+      this.weekRange.hidden = this.kpis.hidden = this.timelineLayout.hidden = true;
       this.error.textContent = error.message ?? String(error);
       if (error.code === "not_found") this.vehicle.replaceChildren();
     }
@@ -482,7 +562,7 @@ class FordTriplogLogbook extends HTMLElement {
     const distance = sum(trips, "distance_km");
     const driving = sum(trips, "duration_seconds");
     const tiles = [
-      [this.t("Distance", "Distanz"), trips.length ? this.measure(distance, "km") : null],
+      [this.t("Distance", "Distanz"), trips.length ? this.measure(distance) : null],
       [this.t("Driving time", "Fahrzeit"), driving ? this.duration(driving) : null],
     ].filter(([, value]) => value);
     this.kpis.replaceChildren(...tiles.map(([label, value]) => {
@@ -500,8 +580,28 @@ class FordTriplogLogbook extends HTMLElement {
     });
   }
 
-  renderTimeline(rows) {
+  renderTimeline(rows, days) {
     this.timeline.replaceChildren();
+    if (this.week) {
+      const fmt = new Intl.DateTimeFormat(this.lang, { weekday:"long", month:"short", day:"numeric" });
+      for (const day of days) {
+        const entries = rows.filter(row => row.day === day);
+        const trips = entries.filter(row => row.type === "trip");
+        const distance = trips.reduce((sum, row) => sum + (Number(row.distance_km) || 0), 0);
+        const date = fmt.format(new Date(day + "T12:00"));
+        const heading = element("li", null, "day-heading");
+        const button = this.button(date, () => {
+          this.setWeek(false, day);
+          this.period.firstChild.focus();
+        });
+        button.title = this.t("Open day", "Tag öffnen");
+        const count = trips.length === 1 ? this.t("1 trip", "1 Fahrt") : trips.length + this.t(" trips", " Fahrten");
+        button.append(element("small", trips.length ? count + " · " + this.measure(distance) : this.t("No drives", "Keine Fahrten")));
+        heading.append(button);
+        this.timeline.append(heading, ...entries.map(row => this.renderItem(row)));
+      }
+      return;
+    }
     if (!rows.length) {
       this.timeline.append(element(
         "li",
@@ -539,12 +639,13 @@ class FordTriplogLogbook extends HTMLElement {
     card.append(element("div", title, "title"));
     const chips = element("div", null, "chips");
     for (const value of [
-      this.measure(row.distance_km, "km"),
+      this.measure(row.distance_km),
       row.duration_seconds == null ? null : this.duration(row.duration_seconds),
     ]) {
       if (value) chips.append(element("span", value, "chip"));
     }
-    const customer = row.end_match?.id ? row.end_match : row.start_match;
+    const linked = [row.end_match, row.start_match].filter(match => match?.id);
+    const customer = linked.find(match => match.kind !== "place") ?? linked.find(match => match.category !== "home");
     if (customer?.id) {
       const context = customer.context === "personal" ? this.t("Personal", "Privat") : this.t("Work", "Arbeit");
       const category = customer.category === "work" ? "" : " · " + customer.category;
@@ -601,7 +702,7 @@ class FordTriplogLogbook extends HTMLElement {
       [this.t("To", "Ziel"), row.end_location],
       [this.t("Time", "Zeit"), row.end_time ? `${this.clock(row.start_time)}–${this.clock(row.end_time)}` : null],
       [this.t("Driving time", "Fahrzeit"), row.duration_seconds == null ? null : this.duration(row.duration_seconds)],
-      [this.t("Average speed", "Ø Tempo"), this.measure(row.average_speed_kmh, "km/h")],
+      [this.t("Average speed", "Ø Tempo"), this.measure(row.average_speed_kmh, true)],
     ]) {
       if (value != null && value !== "") fields.append(element("dt", label), element("dd", value));
     }
@@ -610,14 +711,23 @@ class FordTriplogLogbook extends HTMLElement {
     for (const side of ["start", "end"]) {
       const match = row[side + "_match"];
       const coords = row[side + "_coords"];
-      if (!match?.id && (!coords || match)) continue;
+      const street = row[side + "_street"];
+      const name = row[side + "_business"] || "";
+      if (!match?.id && !coords && !street && !name) continue;
       const where = side === "start" ? this.t("From", "Start") : this.t("To", "Ziel");
-      const link = this.button(match?.id ? where + " · " + match.name :
-        where + " · " + this.t("Link customer", "Kunde zuordnen"),
-        () => this.openSection("customers", match?.id ? {id:match.id} :
-          {coords, name:row[side + "_business"] || "", address:row[side + "_location"]}), "customer-link");
-      if (match?.color) link.style.setProperty("--customer-color", match.color);
-      actions.append(link);
+      if (match?.id) {
+        const link = this.button(where + " · " + match.name,
+          () => this.openSection(match.kind === "place" ? "places" : "customers", {id:match.id}), "customer-link");
+        link.style.setProperty("--customer-color", match.color);
+        actions.append(link);
+        continue;
+      }
+      const target = {points:[{coords, street, name:match?.name || name,
+        via:match?.via, address:row[side + "_location"]}]};
+      actions.append(this.button(where + " · " + this.t("Link known place", "Ort zuordnen"),
+        () => this.openSection("places", target), "customer-link"));
+      if (!match) actions.append(this.button(where + " · " + this.t("Link customer", "Kunde zuordnen"),
+        () => this.openSection("customers", target), "customer-link"));
     }
     details.append(actions);
     return details;
@@ -630,7 +740,13 @@ class FordTriplogLogbook extends HTMLElement {
     this.mapJourneys = journeys;
     this.mapTrips = trips;
     if (!journeys.length && !trips.length) {
-      this.mapCard.append(element("div", this.t("No route on this day.", "An diesem Tag gibt es keine Route."), "map-empty"));
+      const message = this.week ? this.t("No drives this week.", "Keine Fahrten in dieser Woche.")
+        : this.t("No route on this day.", "An diesem Tag gibt es keine Route.");
+      this.mapCard.append(element("div", message, "map-empty"));
+      return;
+    }
+    if (this.week && trips.length) {
+      void this.showRoute({ week:true });
       return;
     }
     const latest = trips.at(-1);
@@ -640,10 +756,12 @@ class FordTriplogLogbook extends HTMLElement {
   }
 
   journeyTarget(journey, index, count) {
+    const date = this.week && journey.day ? new Intl.DateTimeFormat(this.lang, {weekday:"short"})
+      .format(new Date(journey.day + "T12:00")) + " · " : "";
     return {
       journey_id: journey.journey_id,
       start_time: journey.start_time,
-      label: count > 1 ? `${this.t("Journey", "Journey")} ${index + 1}` : this.t("Whole journey", "Ganze Journey"),
+      label: date + (count > 1 ? `Journey ${index + 1}` : this.t("Whole journey", "Ganze Journey")),
     };
   }
 
@@ -695,6 +813,9 @@ class FordTriplogLogbook extends HTMLElement {
   mapButtons(target) {
     const journeys = this.mapJourneys ?? [];
     const buttons = element("div", null, "map-buttons");
+    if (this.week && !target.week && this.mapTrips.length) {
+      buttons.append(this.button(this.t("All week", "Ganze Woche"), () => this.showRoute({week:true})));
+    }
     journeys.forEach((journey, index) => {
       if (target.journey_id === journey.journey_id) return;
       const journeyTarget = this.journeyTarget(journey, index, journeys.length);
@@ -742,7 +863,7 @@ class FordTriplogLogbook extends HTMLElement {
     this.routeTarget = target;
     this.clearMap();
     this.highlightTrip(target.trip_id);
-    const title = target.journey_id
+    const title = target.week ? this.t("Week · All stops", "Woche · Alle Stopps") : target.journey_id
       ? (target.label ?? this.t("Whole journey", "Ganze Journey"))
       : `${this.t("Route", "Route")} · ${target.label ?? this.clock(target.start_time)}`;
     const status = element("p", this.t("Loading route…", "Route wird geladen…"));
@@ -752,12 +873,12 @@ class FordTriplogLogbook extends HTMLElement {
     if (this._narrow && target.trip_id) this.mapCard.scrollIntoView({ block: "nearest", behavior: "smooth" });
 
     try {
-      const route = await this._hass.callWS({
+      const route = target.week ? { features:[] } : await this._hass.callWS({
         type: "sunrise_ford_triplog/logbook/route", entry_id: this.vehicle.value,
         ...(target.journey_id ? { journey_id: target.journey_id } : { trip_id: target.trip_id }),
       });
       if (this.routeRequest !== request) return;
-      const trips = target.journey_id
+      const trips = target.week ? this.mapTrips : target.journey_id
         ? this.mapJourneys.find(j => j.journey_id === target.journey_id)?.map_trips ?? []
         : this.mapTrips.filter(row => row.trip_id === target.trip_id);
       const sites = stopsFor(trips, endpointName);
@@ -770,7 +891,9 @@ class FordTriplogLogbook extends HTMLElement {
       const list = this.showStops(sites);
       if (chart) this.mapCard.append(chart, list);
       if (!recorded) {
-        const notice = element("p", this.t("GPS stops only. No route recorded.", "Nur GPS-Punkte. Keine Route gespeichert."), "map-notice");
+        const notice = element("p", target.week
+          ? this.t("Select a trip to see its route.", "Fahrt auswählen, um die Route zu sehen.")
+          : this.t("GPS stops only. No route recorded.", "Nur GPS-Punkte. Keine Route gespeichert."), "map-notice");
         status.before(notice);
         if (!streets) {
           status.replaceChildren(this.button(this.t("Load street map", "Straßenkarte laden"),

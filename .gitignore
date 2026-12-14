@@ -6,6 +6,8 @@ __pycache__/
 .storage/
 customer-ui/node_modules/
 Sunrise-customers*.json
+Sunrise-places*.json
+Known-places-preview*.html
 Sunrise-preview*.html
 Transit-preview*.html
 Transit-places*.json

@@ -12,6 +12,8 @@ from homeassistant.util import dt as dt_util
 
 from typing import Any
 
+from .location_label import us_address
+
 
 def optional_float(value: Any) -> float | None:
     """Return a finite float or None for unavailable/invalid sensor values."""
@@ -51,6 +53,8 @@ def format_address(address: dict[str, Any] | None) -> str | None:
 
     if not address:
         return None
+    if formatted := us_address(address, "\n"):
+        return formatted
 
     street = " ".join(
         filter(
@@ -88,6 +92,8 @@ def format_address_short(address: dict[str, Any] | None) -> str | None:
 
     if not address:
         return None
+    if formatted := us_address(address):
+        return formatted
 
     street = " ".join(
         filter(

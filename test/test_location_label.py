@@ -25,6 +25,20 @@ SCHAENIS = (
 
 
 class ShortLocationTests(unittest.TestCase):
+    def test_us_address_number_state_and_zip(self):
+        address = dict(road="Example Ave Unit 9", house_number="14B", postcode="01234-5678",
+                       city="City of Exampleton", state="Massachusetts", country="United States")
+        self.assertEqual(label.us_address(address), "14B Example Ave Unit 9, Exampleton, MA 01234-5678")
+        self.assertEqual(label.us_address(address, "\n"), "14B Example Ave Unit 9\nExampleton, MA 01234-5678")
+        self.assertEqual(label.us_address({"city": "Exampleton", "state": "MA"}), "Exampleton, MA")
+        self.assertIsNone(label.us_address({"city": "Berlin", "country": "Germany"}))
+        self.assertIsNone(label.us_address({"country": "USA", "state": "MA"}))
+
+    def test_us_location_without_structured_fields(self):
+        text = "Inn, 42, Main Road, Midtown, Village of Exampleton, Test County, New York, 10101, United States"
+        self.assertEqual(short(text), "Inn, 42 Main Road, Exampleton, NY 10101")
+        self.assertEqual(short(short(text)), short(text))
+
     def test_short_labels_unchanged(self):
         for text in ("Home", "Zuhause", "Wiesentalstrasse 4, 8730 Uznach", "IONITY, A1, 8000 Zürich"):
             with self.subTest(text=text):

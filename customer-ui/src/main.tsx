@@ -10,6 +10,7 @@ import {
 } from "./model";
 import { History, Locations } from "./Activity";
 import { RecordForm } from "./Record";
+import { LinkStops } from "./LinkStops";
 import style from "./style.css?inline";
 
 type Guard = { dirty: boolean; busy: boolean };
@@ -21,26 +22,30 @@ function Workspace({ host, guard }: { host: Host; guard: Guard }) {
   const [busy, setBusy] = useState(false);
   const [error, fail] = useState(""),
     [message, notify] = useState("");
-  const [target, link] = useState(
-    host.target?.coords ? host.target : undefined,
-  );
-  const [choice, select] = useState("");
+  const [target, link] = useState(host.target?.points);
+  const place = host.section === "places";
+  const noun = place ? "place" : "customer";
+  const plural = place ? "places" : "customers";
+  const records = (state?: Snapshot) =>
+    (state?.customers ?? []).filter((c) => (c.kind === "place") === place);
   const [pending, ask] = useState<Customer[]>();
   const form = useRef<HTMLDivElement>(null);
-  const customers = data?.customers ?? [];
+  const customers = records(data);
   const saved = customers.find((c) => c.id === draft?.id);
   const dirty =
-    !!draft && JSON.stringify(draft) !== JSON.stringify(saved || blank());
+    !!draft && JSON.stringify(draft) !== JSON.stringify(saved || blank(place));
   guard.dirty = dirty;
   const counts = useMemo(() => {
     const totals = new Map<string, number>();
     for (const v of data?.visits || [])
-      if (v.customer) totals.set(v.customer, (totals.get(v.customer) || 0) + 1);
+      if (v.customer && v.side === "end")
+        totals.set(v.customer, (totals.get(v.customer) || 0) + 1);
     return totals;
   }, [data]);
   function open(c?: Customer) {
     if (busy || !leave(dirty)) return;
     edit(c);
+    link(undefined);
     fail("");
     notify("");
     ask(undefined);
@@ -63,29 +68,31 @@ function Workspace({ host, guard }: { host: Host; guard: Guard }) {
       setData(next);
       if (action === "list")
         edit(
-          next.customers.find((c) => c.id === host.target?.id) ??
-            (target ? undefined : next.customers[0]),
+          records(next).find((c) => c.id === host.target?.id) ??
+            (target ? undefined : records(next)[0]),
         );
       else {
         const record =
           action === "save"
-            ? next.customers.find(
-                (c) => c.id === (draft?.id || next.customers.at(-1)?.id),
+            ? records(next).find(
+                (c) => c.id === (draft?.id || records(next).at(-1)?.id),
               )
-            : next.customers[0];
+            : records(next)[0];
         edit(record);
         ask(undefined);
         search("");
         onlyMissing(false);
         link(undefined);
+        const added = records(next).length - customers.length;
         notify(
           action === "save"
             ? "Saved. Timeline names updated."
             : action === "delete"
-              ? "Customer deleted. Trips preserved."
-              : next.customers.length -
-                customers.length +
-                " customers added. Existing records kept.",
+              ? (place ? "Place" : "Customer") + " deleted. Trips preserved."
+              : added +
+                " " +
+                (added === 1 ? noun : plural) +
+                " added. Existing records kept.",
         );
       }
     } catch (e) {
@@ -110,51 +117,31 @@ function Workspace({ host, guard }: { host: Host; guard: Guard }) {
     if (!file) return;
     try {
       if (file.size > 4_000_000) throw Error();
-      const list = JSON.parse(await file.text()).customers;
+      const list = JSON.parse(await file.text())[plural];
       if (
         !Array.isArray(list) ||
         !list.length ||
-        !list.every((c) => typeof c?.name === "string")
+        !list.every(
+          (c) => typeof c?.name === "string" && (c.kind === "place") === place,
+        )
       )
         throw Error();
       ask(list);
       fail("");
     } catch {
-      fail("Choose a customer-only JSON export up to 4 MB.");
+      fail("Choose a " + noun + " JSON export up to 4 MB.");
     }
   }
   function exportData() {
     const a = document.createElement("a");
-    a.download = "Sunrise-customers.json";
+    a.download = "Sunrise-" + plural + ".json";
     a.href = URL.createObjectURL(
-      new Blob([JSON.stringify({ customers }, null, 2)], {
+      new Blob([JSON.stringify({ [plural]: customers }, null, 2)], {
         type: "application/json",
       }),
     );
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 3000);
-  }
-  function prepare() {
-    if (!target?.coords || !leave(dirty)) return;
-    const [latitude, longitude] = target.coords;
-    const c = customers.find((x) => x.id === choice) ?? blank();
-    const pin = { latitude, longitude, radiusMeters: 100 };
-    const alias = target.name || "";
-    const aliases =
-      alias && !c.timelineAliases.includes(alias)
-        ? [...c.timelineAliases, alias]
-        : c.timelineAliases;
-    edit({
-      ...c,
-      name: c.name || alias,
-      timelineAliases: aliases,
-      timelineLocations: [...c.timelineLocations, pin],
-    });
-    link(undefined);
-    ask(undefined);
-    requestAnimationFrame(() =>
-      form.current?.scrollIntoView({ block: "nearest" }),
-    );
   }
   if (!data)
     return error ? (
@@ -183,45 +170,28 @@ function Workspace({ host, guard }: { host: Host; guard: Guard }) {
         </p>
       )}
       {target && (
-        <section className="box">
-          <h3>Link this stop</h3>
-          <p>
-            {target.address} · {target.coords?.join(", ")}
-          </p>
-          <div className="controls">
-            <select
-              value={choice}
-              aria-label="Link to customer"
-              onChange={(e) => select(e.target.value)}
-            >
-              <option value="">New customer</option>
-              {customers.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-            <button className="primary" onClick={prepare}>
-              Review matching rules
-            </button>
-            <button onClick={() => link(undefined)}>Cancel</button>
-          </div>
-        </section>
+        <LinkStops
+          points={target}
+          place={place}
+          records={customers}
+          review={open}
+          cancel={() => link(undefined)}
+        />
       )}
       <div className="workspace">
         <section className="box directory">
           <div className="row">
-            <h2>Customers</h2>
+            <h2>{place ? "Known places" : "Customers"}</h2>
             <button
               disabled={busy}
               className="primary"
-              onClick={() => open(blank())}
+              onClick={() => open(blank(place))}
             >
               + New
             </button>
           </div>
           <p>
-            {customers.length} records ·{" "}
+            {customers.length} {customers.length === 1 ? "record" : "records"} ·{" "}
             {customers.filter((c) => !c.timelineLocations.length).length}{" "}
             without GPS pins
           </p>
@@ -231,12 +201,12 @@ function Workspace({ host, guard }: { host: Host; guard: Guard }) {
               checked={withoutPins}
               onChange={(e) => onlyMissing(e.target.checked)}
             />
-            Only customers without GPS pins
+            Only {plural} without GPS pins
           </label>
           <input
-            aria-label="Search customers"
+            aria-label={"Search " + plural}
             type="search"
-            placeholder="Name, alias or contact"
+            placeholder="Name, address or alias"
             value={q}
             onChange={(e) => search(e.target.value)}
           />
@@ -261,20 +231,22 @@ function Workspace({ host, guard }: { host: Host; guard: Guard }) {
                       : "No GPS pin"}
                   </small>
                 </span>
-                <b title="Linked entries">{counts.get(c.id) || 0}</b>
+                <b title="Arrivals">{counts.get(c.id) || 0}</b>
               </button>
             ))}
             {!list.length && (
               <p>
                 {customers.length
-                  ? "No customers match."
-                  : "Import your directory or create your first customer."}
+                  ? "No " + plural + " match."
+                  : place
+                    ? "Add your home, a hotel or a regular stop."
+                    : "Import your directory or create your first customer."}
               </p>
             )}
           </div>
           <div className="controls">
             <label>
-              Import customers
+              Import {plural}
               <input
                 disabled={dirty || busy}
                 type="file"
@@ -302,7 +274,7 @@ function Workspace({ host, guard }: { host: Host; guard: Guard }) {
             )}
             {!!customers.length && (
               <button disabled={busy} onClick={exportData}>
-                Export saved customers
+                Export saved {plural}
               </button>
             )}
           </div>
@@ -315,14 +287,13 @@ function Workspace({ host, guard }: { host: Host; guard: Guard }) {
               change={edit}
               busy={busy}
               dirty={dirty}
-              cancel={() => edit(saved ?? blank())}
+              cancel={() => edit(saved ?? blank(place))}
               save={() => run("save", draft)}
               remove={() => run("delete", draft.id)}
             />
           ) : (
             <p>
-              Select a customer or add one to connect stops across your
-              timeline.
+              Select a {noun} or add one to connect stops across your timeline.
             </p>
           )}
         </div>
